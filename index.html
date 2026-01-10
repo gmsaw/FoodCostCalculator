@@ -2,122 +2,319 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Cost Calculator - Detail & Transparan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Food Cost Calculator</title>
+    <link rel="stylesheet" href="./src/output.css">
     <link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
     
     <style>
-        body { font-family: 'Marcellus', serif; }
-        .bg-gradient-fresh { background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%); }
-        .card-shadow { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); }
-        .btn-primary { background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%); transition: all 0.3s ease; }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(34, 197, 94, 0.3); }
+        /* Base Styles */
+        body { 
+            font-family: 'Marcellus', serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Improved typography for mobile */
+        @media (max-width: 640px) {
+            html { font-size: 14px; }
+        }
+        
+        /* Gradient Background */
+        .bg-gradient-fresh { 
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+        }
+        
+        /* Cards */
+        .card-shadow { 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Buttons */
+        .btn-primary { 
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%); 
+            transition: all 0.3s ease; 
+            border: none;
+        }
+        .btn-primary:hover, .btn-primary:active { 
+            transform: translateY(-1px); 
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25); 
+        }
+        
+        /* Input Fields */
+        input, select {
+            transition: all 0.2s ease;
+        }
+        input:focus, select:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            outline: none;
+        }
+        
+        /* Mobile Optimization */
+        @media (max-width: 640px) {
+            .mobile-padding { padding: 1rem; }
+            .mobile-stack { flex-direction: column; }
+            .mobile-full { width: 100% !important; }
+            .mobile-text-center { text-align: center; }
+            .mobile-text-lg { font-size: 1.5rem; }
+            .mobile-mb-2 { margin-bottom: 0.5rem; }
+        }
+        
+        /* Tablet Optimization */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .tablet-padding { padding: 1.5rem; }
+            .tablet-grid-2 { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        /* Large Screens Optimization */
+        @media (min-width: 1920px) {
+            .container { max-width: 1800px; }
+            .xl-text-2xl { font-size: 1.5rem; }
+            .xl-p-8 { padding: 2rem; }
+        }
+        
+        /* Modal */
         .modal {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center;
-            z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s ease;
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            z-index: 2000; 
+            opacity: 0; 
+            visibility: hidden; 
+            transition: all 0.3s ease;
+            padding: 1rem;
         }
-        .modal.show { opacity: 1; visibility: visible; }
+        .modal.show { 
+            opacity: 1; 
+            visibility: visible; 
+        }
         .modal-content {
-            background: white; border-radius: 16px; width: 90%; max-width: 600px;
-            max-height: 90vh; overflow-y: auto; transform: translateY(20px); transition: transform 0.3s ease;
+            background: white; 
+            border-radius: 16px; 
+            width: 100%; 
+            max-width: 600px;
+            max-height: 90vh; 
+            overflow-y: auto; 
+            transform: translateY(20px); 
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
         }
-        .modal.show .modal-content { transform: translateY(0); }
+        .modal.show .modal-content { 
+            transform: translateY(0); 
+        }
+        
+        /* Toast */
         .toast {
-            position: fixed; bottom: 20px; right: 20px; padding: 12px 20px;
-            background: #10b981; color: white; border-radius: 8px;
-            transform: translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 3000;
+            position: fixed; 
+            bottom: 20px; 
+            right: 20px; 
+            left: 20px;
+            padding: 14px 20px;
+            background: #10b981; 
+            color: white; 
+            border-radius: 12px;
+            transform: translateY(100px); 
+            opacity: 0; 
+            transition: all 0.3s ease; 
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
-        .toast.show { transform: translateY(0); opacity: 1; }
+        @media (min-width: 640px) {
+            .toast {
+                left: auto;
+                width: auto;
+                max-width: 400px;
+            }
+        }
+        .toast.show { 
+            transform: translateY(0); 
+            opacity: 1; 
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        
+        /* Touch-friendly elements */
+        button, input[type="button"], input[type="submit"] {
+            min-height: 44px;
+            min-width: 44px;
+        }
+        
+        /* Improve mobile navigation */
+        @media (max-width: 640px) {
+            body {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
     </style>
 </head>
 <body class="bg-gradient-fresh min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-6xl">
-        <header class="text-center mb-12">
-            <h1 class="text-4xl md:text-5xl font-bold text-slate-800 mb-4">Kalkulator Food Cost</h1>
-            <p class="text-lg text-slate-600 max-w-2xl mx-auto">Hitung HPP dengan rincian detail dan transparan.</p>
+    <div class="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-6xl mobile-padding">
+        <header class="text-center mb-6 sm:mb-12">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-800 mb-2 sm:mb-4 mobile-text-lg">
+                Kalkulator Food Cost
+            </h1>
+            <p class="text-sm sm:text-base md:text-lg text-slate-600 max-w-2xl mx-auto mobile-text-center">
+                Hitung HPP dengan rincian detail dan transparan.
+            </p>
             
-            <div class="mt-4 flex justify-center items-center space-x-4">
-                <button id="clearStorage" class="text-sm text-red-500 hover:text-red-700 flex items-center bg-white px-3 py-1 rounded shadow">
-                    <i class="fas fa-trash mr-1"></i> Reset Data
+            <div class="mt-3 sm:mt-4 flex justify-center items-center space-x-2 sm:space-x-4">
+                <button id="clearStorage" 
+                        class="text-xs sm:text-sm text-red-500 hover:text-red-700 flex items-center bg-white px-2 sm:px-3 py-1.5 sm:py-1 rounded-lg shadow-sm hover:shadow transition-all">
+                    <i class="fas fa-trash mr-1 sm:mr-2 text-xs sm:text-sm"></i> 
+                    <span class="hidden sm:inline">Reset Data</span>
+                    <span class="sm:hidden">Reset</span>
                 </button>
             </div>
         </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <div class="lg:col-span-2 space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
+            <!-- Left Column: Bahan Baku & Menu Tersimpan -->
+            <div class="lg:col-span-2 space-y-4 sm:space-y-6 md:space-y-8">
                 
-                <div class="bg-white rounded-2xl p-6 card-shadow">
-                    <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
-                        <i class="fas fa-carrot text-emerald-500 mr-3"></i> Bahan Baku
+                <!-- Bahan Baku Card -->
+                <div class="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 card-shadow">
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-4 sm:mb-6 flex items-center">
+                        <i class="fas fa-carrot text-emerald-500 mr-2 sm:mr-3 text-lg sm:text-xl"></i> 
+                        Bahan Baku
                     </h2>
                     
-                    <div class="mb-6 p-4 bg-slate-50 rounded-xl space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <input type="text" id="ingredientName" placeholder="Nama Bahan (ex: Telur)" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
-                            <input type="number" id="ingredientPrice" placeholder="Harga Beli (Rp)" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <div class="mb-4 sm:mb-6 p-3 sm:p-4 bg-slate-50 rounded-lg sm:rounded-xl space-y-3 sm:space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3">
+                            <input type="text" 
+                                   id="ingredientName" 
+                                   placeholder="Nama Bahan (ex: Telur)" 
+                                   class="w-full p-2.5 sm:p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm sm:text-base"
+                                   aria-label="Nama bahan baku">
+                            
+                            <input type="number" 
+                                   id="ingredientPrice" 
+                                   placeholder="Harga Beli (Rp)" 
+                                   class="w-full p-2.5 sm:p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm sm:text-base"
+                                   aria-label="Harga beli bahan">
                             
                             <div class="flex space-x-2">
-                                <input type="number" id="ingredientQty" placeholder="Jml Beli" class="w-full p-3 border rounded-lg outline-none">
-                                <input type="text" id="ingredientUnit" placeholder="Satuan (kg)" class="w-full p-3 border rounded-lg outline-none">
+                                <input type="number" 
+                                       id="ingredientQty" 
+                                       placeholder="Jml Beli" 
+                                       class="w-full p-2.5 sm:p-3 border rounded-lg outline-none text-sm sm:text-base"
+                                       aria-label="Jumlah yang dibeli">
+                                <input type="text" 
+                                       id="ingredientUnit" 
+                                       placeholder="Satuan" 
+                                       class="w-full p-2.5 sm:p-3 border rounded-lg outline-none text-sm sm:text-base"
+                                       aria-label="Satuan bahan">
                             </div>
                             
                             <div class="flex items-center space-x-2">
-                                <input type="number" id="ingredientUsed" placeholder="Dipakai/Porsi" step="0.01" class="w-full p-3 border rounded-lg outline-none">
-                                <span class="text-slate-500 text-sm" id="unitDisplay">unit</span>
+                                <input type="number" 
+                                       id="ingredientUsed" 
+                                       placeholder="Dipakai/Porsi" 
+                                       step="0.01" 
+                                       class="w-full p-2.5 sm:p-3 border rounded-lg outline-none text-sm sm:text-base"
+                                       aria-label="Jumlah dipakai per porsi">
+                                <span class="text-slate-500 text-xs sm:text-sm min-w-[40px]" id="unitDisplay">pcs</span>
                             </div>
                         </div>
-                        <button id="addIngredient" class="w-full btn-primary text-white font-semibold py-2 rounded-lg">
-                            <i class="fas fa-plus mr-2"></i> Tambah Bahan
+                        <button id="addIngredient" 
+                                class="w-full btn-primary text-white font-semibold py-2.5 sm:py-3 rounded-lg text-sm sm:text-base">
+                            <i class="fas fa-plus mr-1 sm:mr-2"></i> 
+                            Tambah Bahan
                         </button>
                     </div>
                     
-                    <div id="ingredientsList" class="space-y-3 max-h-60 overflow-y-auto">
-                        <p class="text-center text-slate-400 py-4" id="emptyState">Belum ada bahan ditambahkan.</p>
+                    <div id="ingredientsList" class="space-y-2 sm:space-y-3 max-h-[200px] sm:max-h-60 overflow-y-auto pr-2">
+                        <p class="text-center text-slate-400 py-3 sm:py-4 text-sm sm:text-base" id="emptyState">
+                            Belum ada bahan ditambahkan.
+                        </p>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl p-6 card-shadow">
-                    <div class="flex justify-between items-center mb-4">
-                        <h2 class="text-2xl font-bold text-slate-800 flex items-center">
-                            <i class="fas fa-book text-blue-500 mr-3"></i> Menu Tersimpan
+                <!-- Menu Tersimpan Card -->
+                <div class="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 card-shadow">
+                    <div class="flex justify-between items-center mb-3 sm:mb-4">
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-book text-blue-500 mr-2 sm:mr-3 text-lg sm:text-xl"></i> 
+                            Menu Tersimpan
                         </h2>
-                        <span id="menuCount" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">0</span>
+                        <span id="menuCount" 
+                              class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-0.5 sm:px-2.5 sm:py-0.5 rounded-full">
+                            0
+                        </span>
                     </div>
-                    <div id="savedMenus" class="space-y-3 max-h-80 overflow-y-auto">
-                        <p class="text-center text-slate-400 py-4" id="emptyMenuState">Belum ada menu disimpan.</p>
+                    <div id="savedMenus" class="space-y-2 sm:space-y-3 max-h-[250px] sm:max-h-80 overflow-y-auto pr-2">
+                        <p class="text-center text-slate-400 py-3 sm:py-4 text-sm sm:text-base" id="emptyMenuState">
+                            Belum ada menu disimpan.
+                        </p>
                     </div>
                 </div>
             </div>
 
+            <!-- Right Column: Output Perhitungan -->
             <div class="lg:col-span-2">
-                <div class="sticky top-8 bg-white rounded-2xl p-6 card-shadow">
-                    <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
-                        <i class="fas fa-calculator text-emerald-500 mr-3"></i> Output Perhitungan
+                <div class="sticky top-4 sm:top-6 md:top-8 bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 card-shadow">
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-4 sm:mb-6 flex items-center">
+                        <i class="fas fa-calculator text-emerald-500 mr-2 sm:mr-3 text-lg sm:text-xl"></i> 
+                        Output Perhitungan
                     </h2>
 
-                    <div class="space-y-4 mb-6">
+                    <div class="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
                         <div>
-                            <label class="text-sm text-slate-500">Nama Menu</label>
-                            <input type="text" id="menuName" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <label class="text-xs sm:text-sm text-slate-500 block mb-1">Nama Menu</label>
+                            <input type="text" 
+                                   id="menuName" 
+                                   class="w-full p-2.5 sm:p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm sm:text-base"
+                                   placeholder="Contoh: Nasi Goreng Spesial">
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4">
                             <div>
-                                <label class="text-sm text-slate-500">Harga Jual (Rp)</label>
-                                <input type="number" id="sellingPrice" class="w-full p-3 border rounded-lg outline-none">
+                                <label class="text-xs sm:text-sm text-slate-500 block mb-1">Harga Jual (Rp)</label>
+                                <input type="number" 
+                                       id="sellingPrice" 
+                                       class="w-full p-2.5 sm:p-3 border rounded-lg outline-none text-sm sm:text-base"
+                                       placeholder="20000">
                             </div>
                             <div>
-                                <label class="text-sm text-slate-500">Porsi Dihasilkan</label>
-                                <input type="number" id="servings" value="1" class="w-full p-3 border rounded-lg outline-none">
+                                <label class="text-xs sm:text-sm text-slate-500 block mb-1">Porsi Dihasilkan</label>
+                                <input type="number" 
+                                       id="servings" 
+                                       value="1" 
+                                       class="w-full p-2.5 sm:p-3 border rounded-lg outline-none text-sm sm:text-base"
+                                       min="1">
                             </div>
                         </div>
                         <div>
-                            <label class="text-sm text-slate-500">Kategori</label>
-                            <select id="menuCategory" class="w-full p-3 border rounded-lg outline-none bg-white">
+                            <label class="text-xs sm:text-sm text-slate-500 block mb-1">Kategori</label>
+                            <select id="menuCategory" 
+                                    class="w-full p-2.5 sm:p-3 border rounded-lg outline-none bg-white text-sm sm:text-base">
                                 <option value="makanan">Makanan</option>
                                 <option value="minuman">Minuman</option>
                                 <option value="snack">Snack</option>
@@ -125,78 +322,120 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 mb-6">
-                        <button id="calculateBtn" class="col-span-2 bg-slate-800 text-white py-3 rounded-lg hover:bg-slate-700">Hitung & Lihat Detail</button>
-                        <button id="saveMenuBtn" class="btn-primary text-white py-3 rounded-lg">Simpan Menu</button>
-                        <button id="downloadPdfCurrent" class="bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600">Download PDF</button>
-                        <button id="resetBtn" class="col-span-2 bg-slate-100 text-slate-600 py-2 rounded-lg text-sm hover:bg-slate-200">Reset Form</button>
+                    <!-- Action Buttons - Improved for mobile -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
+                        <button id="calculateBtn" 
+                                class="col-span-2 bg-slate-800 text-white py-2.5 sm:py-3 rounded-lg hover:bg-slate-700 
+                                       active:bg-slate-900 text-sm sm:text-base font-medium">
+                            <i class="fas fa-calculator mr-1 sm:mr-2"></i>
+                            Hitung & Lihat Detail
+                        </button>
+                        <button id="saveMenuBtn" 
+                                class="btn-primary text-white py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-medium">
+                            <i class="fas fa-save mr-1 sm:mr-2"></i>
+                            Simpan Menu
+                        </button>
+                        <button id="downloadPdfCurrent" 
+                                class="bg-blue-500 text-white py-2.5 sm:py-3 rounded-lg hover:bg-blue-600 
+                                       active:bg-blue-700 text-sm sm:text-base font-medium">
+                            <i class="fas fa-file-pdf mr-1 sm:mr-2"></i>
+                            Download PDF
+                        </button>
+                        <button id="resetBtn" 
+                                class="col-span-2 bg-slate-100 text-slate-600 py-2 sm:py-2.5 rounded-lg 
+                                       hover:bg-slate-200 active:bg-slate-300 text-xs sm:text-sm">
+                            <i class="fas fa-redo mr-1 sm:mr-2"></i>
+                            Reset Form
+                        </button>
                     </div>
 
-                    <div id="resultSection" class="hidden border-t pt-4">
-                        <div class="flex justify-between items-end mb-2">
-                            <span class="text-slate-600">HPP (Modal) / Porsi</span>
-                            <span id="costPerServing" class="text-2xl font-bold text-slate-800">Rp 0</span>
+                    <!-- Results Section -->
+                    <div id="resultSection" class="hidden border-t pt-3 sm:pt-4">
+                        <!-- HPP per Porsi -->
+                        <div class="flex justify-between items-center mb-3">
+                            <div>
+                                <span class="text-slate-600 text-sm sm:text-base">HPP (Modal) / Porsi</span>
+                                <p class="text-xs text-slate-500">Total biaya bahan per porsi</p>
+                            </div>
+                            <span id="costPerServing" class="text-xl sm:text-2xl font-bold text-slate-800">Rp 0</span>
                         </div>
-                        <div class="flex justify-between items-end mb-2">
-                            <span class="text-slate-600">Food Cost %</span>
+                        
+                        <!-- Food Cost Percentage -->
+                        <div class="flex justify-between items-center mb-4 border-b pb-3">
+                            <div>
+                                <span class="text-slate-600 text-sm sm:text-base">Food Cost %</span>
+                                <p class="text-xs text-slate-500">Persentase biaya bahan</p>
+                            </div>
                             <div class="text-right">
-                                <span id="foodCostPercentage" class="text-2xl font-bold text-emerald-600">0%</span>
+                                <span id="foodCostPercentage" class="text-xl sm:text-2xl font-bold text-emerald-600">0%</span>
                                 <p id="costStatus" class="text-xs text-emerald-600">Ideal</p>
                             </div>
                         </div>
                         
-                        <div id="calculationDetails" class="mt-4 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm space-y-3">
-                            </div>
+                        <!-- Calculation Details -->
+                        <div id="calculationDetails" 
+                             class="p-3 sm:p-4 bg-slate-50 rounded-lg border border-slate-200 text-xs sm:text-sm space-y-2 sm:space-y-3">
+                        </div>
 
-                        <div class="bg-emerald-50 p-3 rounded-lg flex justify-between items-center mt-4 border border-emerald-100">
+                        <!-- Profit per Porsi -->
+                        <div class="bg-emerald-50 p-3 sm:p-4 rounded-lg flex justify-between items-center mt-3 sm:mt-4 border border-emerald-100">
                             <div>
-                                <span class="text-emerald-800 font-semibold block">Profit / Porsi</span>
+                                <span class="text-emerald-800 font-semibold block text-sm sm:text-base">Profit / Porsi</span>
                                 <span class="text-emerald-600 text-xs">Harga Jual - HPP</span>
                             </div>
-                            <span id="profitPerServing" class="text-xl font-bold text-emerald-700">Rp 0</span>
+                            <span id="profitPerServing" class="text-lg sm:text-xl font-bold text-emerald-700">Rp 0</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <footer class="mt-12 text-center text-slate-400 text-sm">
-            <p>&copy; 2026 Food Cost Calculator.</p>
+        <footer class="mt-6 sm:mt-8 md:mt-12 text-center text-slate-400 text-xs sm:text-sm">
+            <p>&copy; 2026 Food Cost Calculator - Responsive Design</p>
         </footer>
     </div>
 
+    <!-- View Modal -->
     <div id="viewModal" class="modal">
-        <div class="modal-content p-0 overflow-hidden">
-            <div class="bg-slate-800 text-white p-4 flex justify-between items-center">
-                <h3 class="text-lg font-bold" id="viewModalTitle">Detail Menu</h3>
-                <button onclick="closeModal('viewModal')" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        <div class="modal-content">
+            <div class="bg-slate-800 text-white p-3 sm:p-4 flex justify-between items-center">
+                <h3 class="text-base sm:text-lg font-bold" id="viewModalTitle">Detail Menu</h3>
+                <button onclick="closeModal('viewModal')" 
+                        class="text-slate-400 hover:text-white p-1"
+                        aria-label="Tutup modal">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
             </div>
-            <div class="p-6">
-                <div class="grid grid-cols-2 gap-4 mb-6">
-                    <div class="bg-slate-50 p-3 rounded">
+            <div class="p-4 sm:p-6">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
+                    <div class="bg-slate-50 p-2 sm:p-3 rounded">
                         <p class="text-xs text-slate-500">Harga Jual</p>
-                        <p class="font-bold text-lg" id="viewSellingPrice">Rp 0</p>
+                        <p class="font-bold text-sm sm:text-base" id="viewSellingPrice">Rp 0</p>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded">
+                    <div class="bg-slate-50 p-2 sm:p-3 rounded">
                         <p class="text-xs text-slate-500">HPP / Porsi</p>
-                        <p class="font-bold text-lg" id="viewHpp">Rp 0</p>
+                        <p class="font-bold text-sm sm:text-base" id="viewHpp">Rp 0</p>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded">
+                    <div class="bg-slate-50 p-2 sm:p-3 rounded">
                         <p class="text-xs text-slate-500">Food Cost</p>
-                        <p class="font-bold text-lg" id="viewFc">0%</p>
+                        <p class="font-bold text-sm sm:text-base" id="viewFc">0%</p>
                     </div>
-                    <div class="bg-emerald-50 p-3 rounded">
+                    <div class="bg-emerald-50 p-2 sm:p-3 rounded">
                         <p class="text-xs text-emerald-600">Profit Total</p>
-                        <p class="font-bold text-lg text-emerald-700" id="viewProfit">Rp 0</p>
+                        <p class="font-bold text-sm sm:text-base text-emerald-700" id="viewProfit">Rp 0</p>
                     </div>
                 </div>
 
-                <h4 class="font-bold text-slate-700 mb-3 border-b pb-2">Komposisi Bahan</h4>
-                <div class="overflow-y-auto max-h-40 mb-6">
-                    <table class="w-full text-sm text-left">
+                <!-- Ingredients Table -->
+                <h4 class="font-bold text-slate-700 mb-2 sm:mb-3 border-b pb-1 sm:pb-2 text-sm sm:text-base">
+                    Komposisi Bahan
+                </h4>
+                <div class="overflow-x-auto mb-4 sm:mb-6">
+                    <table class="w-full text-xs sm:text-sm text-left min-w-[300px]">
                         <thead class="bg-slate-100 text-slate-600">
                             <tr>
-                                <th class="p-2">Bahan</th>
+                                <th class="p-2 text-left">Bahan</th>
                                 <th class="p-2 text-right">Biaya/Porsi</th>
                             </tr>
                         </thead>
@@ -204,19 +443,26 @@
                     </table>
                 </div>
 
-                <div class="flex gap-3">
-                    <button id="viewModalDownloadBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded">
-                        <i class="fas fa-file-pdf mr-2"></i> Download Laporan
+                <!-- Modal Buttons -->
+                <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                    <button id="viewModalDownloadBtn" 
+                            class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-medium">
+                        <i class="fas fa-file-pdf mr-1 sm:mr-2"></i> 
+                        Download Laporan
                     </button>
-                    <button onclick="closeModal('viewModal')" class="px-4 py-2 border rounded text-slate-600 hover:bg-slate-100">Tutup</button>
+                    <button onclick="closeModal('viewModal')" 
+                            class="px-4 py-2.5 sm:py-3 border rounded-lg text-slate-600 hover:bg-slate-100 active:bg-slate-200 text-sm sm:text-base">
+                        Tutup
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="toast" class="toast shadow-lg flex items-center">
-        <i class="fas fa-check-circle mr-2"></i>
-        <span id="toastMessage">Berhasil!</span>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle mr-2 sm:mr-3 text-base sm:text-lg"></i>
+        <span id="toastMessage" class="text-sm sm:text-base">Berhasil!</span>
     </div>
 
     <script>
@@ -252,8 +498,12 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadFromStorage();
             
-            // Event Listeners
-            els.ingUnit.addEventListener('input', (e) => els.unitDisplay.textContent = e.target.value || 'unit');
+            // Update unit display when unit input changes
+            els.ingUnit.addEventListener('input', (e) => {
+                els.unitDisplay.textContent = e.target.value || 'pcs';
+            });
+            
+            // Add touch/click event listeners
             document.getElementById('addIngredient').addEventListener('click', addIngredient);
             document.getElementById('calculateBtn').addEventListener('click', calculate);
             document.getElementById('saveMenuBtn').addEventListener('click', saveMenu);
@@ -263,22 +513,45 @@
                 if(currentCalculation) generatePDF(currentCalculation);
                 else showToast("Hitung dulu sebelum download!", "error");
             });
+            
+            // Handle Enter key in input fields
+            els.ingName.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') addIngredient();
+            });
+            els.ingUsed.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') addIngredient();
+            });
+            
+            // Mobile optimization: Prevent zoom on input focus
+            if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+                document.addEventListener('focusin', (e) => {
+                    if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                        window.setTimeout(() => {
+                            e.target.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center'
+                            });
+                        }, 300);
+                    }
+                });
+            }
         });
 
         // --- CORE FUNCTIONS ---
 
         function addIngredient() {
             if (!els.ingName.value || !els.ingPrice.value || !els.ingUsed.value) {
-                showToast('Lengkapi data bahan!', 'error'); return;
+                showToast('Lengkapi nama, harga, dan jumlah pakai!', 'error'); 
+                return;
             }
 
             const item = {
                 id: Date.now(),
                 name: els.ingName.value,
-                price: parseFloat(els.ingPrice.value),
+                price: parseFloat(els.ingPrice.value) || 0,
                 buyQty: parseFloat(els.ingQty.value) || 1,
                 unit: els.ingUnit.value || 'pcs',
-                usedQty: parseFloat(els.ingUsed.value)
+                usedQty: parseFloat(els.ingUsed.value) || 0
             };
 
             // Hitung harga per satuan kecil, lalu dikali jumlah pakai
@@ -288,30 +561,38 @@
             ingredients.push(item);
             renderIngredients();
             
-            // Reset input kecil
-            els.ingName.value = ''; els.ingPrice.value = ''; els.ingUsed.value = '';
+            // Reset input
+            els.ingName.value = '';
+            els.ingPrice.value = '';
+            els.ingUsed.value = '';
             els.ingName.focus();
+            
+            showToast('Bahan ditambahkan!', 'success');
         }
 
         function renderIngredients() {
             els.ingList.innerHTML = '';
             if (ingredients.length === 0) {
-                els.ingList.innerHTML = '<p class="text-center text-slate-400 py-4">Belum ada bahan.</p>';
+                els.ingList.innerHTML = '<p class="text-center text-slate-400 py-4 text-sm sm:text-base">Belum ada bahan ditambahkan.</p>';
                 return;
             }
 
             ingredients.forEach((ing, index) => {
                 const div = document.createElement('div');
-                div.className = 'flex justify-between items-center bg-slate-50 p-3 rounded border border-slate-100';
+                div.className = 'flex justify-between items-center bg-slate-50 p-2.5 sm:p-3 rounded-lg border border-slate-100 hover:bg-slate-100 transition-colors';
                 div.innerHTML = `
-                    <div>
-                        <div class="font-bold text-slate-700">${ing.name}</div>
-                        <div class="text-xs text-slate-500">
-                            Pakai: ${ing.usedQty} ${ing.unit} | Biaya: <b>Rp ${formatNum(ing.costPerPortion)}</b>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-slate-700 text-sm sm:text-base truncate">${ing.name}</div>
+                        <div class="text-xs text-slate-500 truncate">
+                            ${ing.usedQty} ${ing.unit} | 
+                            Beli: ${formatNum(ing.price)} / ${ing.buyQty} ${ing.unit} | 
+                            Biaya: <b class="text-emerald-600">Rp ${formatNum(ing.costPerPortion)}</b>
                         </div>
                     </div>
-                    <button onclick="removeIngredient(${index})" class="text-red-400 hover:text-red-600">
-                        <i class="fas fa-trash"></i>
+                    <button onclick="removeIngredient(${index})" 
+                            class="text-red-400 hover:text-red-600 ml-2 p-1.5 sm:p-2 rounded-full hover:bg-red-50 transition-colors"
+                            aria-label="Hapus bahan">
+                        <i class="fas fa-trash text-xs sm:text-sm"></i>
                     </button>
                 `;
                 els.ingList.appendChild(div);
@@ -321,17 +602,22 @@
         function removeIngredient(index) {
             ingredients.splice(index, 1);
             renderIngredients();
+            showToast('Bahan dihapus', 'info');
         }
 
         function calculate() {
-            if (ingredients.length === 0) return showToast('Masukkan bahan dulu!', 'error');
+            if (ingredients.length === 0) {
+                showToast('Masukkan bahan terlebih dahulu!', 'error'); 
+                return;
+            }
 
-            // 1. Hitung total HPP PER PORSI (karena costPerPortion di array ingredients sudah per porsi)
+            // 1. Hitung total HPP PER PORSI
             const totalHppPerPortion = ingredients.reduce((sum, item) => sum + item.costPerPortion, 0);
             
             // 2. Ambil variabel
             const servings = parseFloat(els.servings.value) || 1;
             const sellingPrice = parseFloat(els.sellingPrice.value) || 0;
+            const menuName = els.menuName.value || 'Tanpa Nama';
 
             // 3. Hitung Total Modal (Batch)
             const totalBatchCost = totalHppPerPortion * servings;
@@ -345,7 +631,7 @@
 
             currentCalculation = {
                 id: Date.now(),
-                menuName: els.menuName.value || 'Tanpa Nama',
+                menuName: menuName,
                 category: els.menuCategory.value,
                 sellingPrice,
                 servings,
@@ -354,10 +640,15 @@
                 totalBatchCost: totalBatchCost,
                 fcPercentage,
                 totalProfit,
-                date: new Date().toLocaleDateString('id-ID')
+                date: new Date().toLocaleDateString('id-ID', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                })
             };
 
-            // --- UPDATE TAMPILAN UTAMA ---
+            // --- UPDATE UI ---
             els.elCostPerServing.textContent = `Rp ${formatNum(totalHppPerPortion)}`;
             els.elFcPercentage.textContent = `${fcPercentage.toFixed(1)}%`;
             els.elProfit.textContent = `Rp ${formatNum(profitPerServing)}`;
@@ -365,36 +656,66 @@
             // Status Warna
             let color = 'text-emerald-600';
             let status = 'Sangat Baik (<35%)';
-            if(fcPercentage > 35 && fcPercentage <= 45) { color = 'text-yellow-600'; status = 'Cukup (35-45%)'; }
-            if(fcPercentage > 45) { color = 'text-red-600'; status = 'Tinggi (>45%)'; }
+            if(fcPercentage > 35 && fcPercentage <= 45) { 
+                color = 'text-yellow-600'; 
+                status = 'Cukup (35-45%)'; 
+            }
+            if(fcPercentage > 45) { 
+                color = 'text-red-600'; 
+                status = 'Tinggi (>45%)'; 
+            }
             
-            els.elFcPercentage.className = `text-2xl font-bold ${color}`;
+            els.elFcPercentage.className = `text-xl sm:text-2xl font-bold ${color}`;
             els.elStatus.textContent = status;
             els.elStatus.className = `text-xs ${color}`;
 
-            // --- INJECT DETAIL PERHITUNGAN (FEATURE BARU) ---
+            // --- INJECT DETAIL PERHITUNGAN ---
             els.detailSection.innerHTML = `
-                <div class="font-semibold text-slate-700 mb-2 border-b pb-1">Rincian Kalkulasi:</div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Total Modal Bahan (${ingredients.length} item):</span>
-                    <span class="font-medium">Rp ${formatNum(totalBatchCost)}</span>
+                <div class="font-semibold text-slate-700 mb-2 border-b pb-1 text-sm sm:text-base">Rincian Kalkulasi:</div>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600 text-xs sm:text-sm">Total Modal Bahan:</span>
+                    <span class="font-medium text-sm sm:text-base">Rp ${formatNum(totalBatchCost)}</span>
                 </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Jumlah Porsi yang Dibuat:</span>
-                    <span class="font-medium">${servings} Porsi</span>
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-600 text-xs sm:text-sm">Jumlah Porsi:</span>
+                    <span class="font-medium text-sm sm:text-base">${servings} Porsi</span>
                 </div>
-                <div class="flex justify-between border-t border-slate-200 pt-2 mt-2">
-                    <span class="text-slate-500">HPP per Porsi (Modal ÷ Porsi):</span>
-                    <span class="font-bold text-slate-700">Rp ${formatNum(totalHppPerPortion)}</span>
+                <div class="flex justify-between items-center border-t border-slate-200 pt-2 mt-2">
+                    <span class="text-slate-600 text-xs sm:text-sm">HPP per Porsi:</span>
+                    <span class="font-bold text-slate-700 text-sm sm:text-base">Rp ${formatNum(totalHppPerPortion)}</span>
                 </div>
-                <div class="flex justify-between text-xs text-slate-400 mt-1">
-                    <span>Rumus FC%: (${formatNum(totalHppPerPortion)} ÷ ${formatNum(sellingPrice)}) × 100</span>
-                    <span>= ${fcPercentage.toFixed(1)}%</span>
-                </div>
+                ${sellingPrice > 0 ? `
+                    <div class="text-xs text-slate-500 mt-2 p-2 bg-slate-100 rounded">
+                        <div class="font-medium mb-1">Rumus FC%:</div>
+                        <div>(HPP ÷ Harga Jual) × 100</div>
+                        <div>= (${formatNum(totalHppPerPortion)} ÷ ${formatNum(sellingPrice)}) × 100</div>
+                        <div class="font-bold mt-1">= ${fcPercentage.toFixed(1)}%</div>
+                    </div>
+                ` : ''}
             `;
 
+            // Show result section with animation
             els.resultSection.classList.remove('hidden');
-            showToast('Perhitungan Selesai');
+            els.resultSection.style.opacity = '0';
+            els.resultSection.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                els.resultSection.style.transition = 'all 0.3s ease';
+                els.resultSection.style.opacity = '1';
+                els.resultSection.style.transform = 'translateY(0)';
+            }, 10);
+
+            // Scroll to results on mobile
+            if(window.innerWidth < 768) {
+                setTimeout(() => {
+                    els.resultSection.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'nearest' 
+                    });
+                }, 300);
+            }
+
+            showToast('Perhitungan selesai!', 'success');
         }
 
         function saveMenu() {
@@ -402,10 +723,25 @@
                 calculate();
                 if (!currentCalculation) return;
             }
-            savedMenus.push(currentCalculation);
+            
+            // Check if menu already exists
+            const existingIndex = savedMenus.findIndex(m => 
+                m.menuName.toLowerCase() === currentCalculation.menuName.toLowerCase()
+            );
+            
+            if(existingIndex !== -1) {
+                if(confirm(`Menu "${currentCalculation.menuName}" sudah ada. Ganti dengan yang baru?`)) {
+                    savedMenus[existingIndex] = currentCalculation;
+                } else {
+                    return;
+                }
+            } else {
+                savedMenus.push(currentCalculation);
+            }
+            
             saveToStorage();
             renderSavedMenus();
-            showToast('Menu Berhasil Disimpan!');
+            showToast('Menu berhasil disimpan!', 'success');
         }
 
         function renderSavedMenus() {
@@ -413,7 +749,7 @@
             els.menuCount.textContent = savedMenus.length;
 
             if (savedMenus.length === 0) {
-                els.savedList.innerHTML = '<p class="text-center text-slate-400 py-4">Belum ada menu.</p>';
+                els.savedList.innerHTML = '<p class="text-center text-slate-400 py-4 text-sm sm:text-base">Belum ada menu disimpan.</p>';
                 return;
             }
 
@@ -421,29 +757,46 @@
 
             sortedMenus.forEach((menu) => {
                 const div = document.createElement('div');
-                div.className = 'bg-white border border-slate-200 p-3 rounded-lg hover:shadow-md transition group';
+                div.className = 'bg-white border border-slate-200 p-3 rounded-lg hover:shadow-md transition-all duration-200 active:scale-[0.99]';
                 
-                let icon = 'fa-utensils text-orange-400';
-                if(menu.category === 'minuman') icon = 'fa-coffee text-blue-400';
-                if(menu.category === 'snack') icon = 'fa-cookie text-yellow-500';
+                let icon = 'fa-utensils text-orange-500';
+                let bgColor = 'bg-orange-50';
+                if(menu.category === 'minuman') {
+                    icon = 'fa-coffee text-blue-500';
+                    bgColor = 'bg-blue-50';
+                }
+                if(menu.category === 'snack') {
+                    icon = 'fa-cookie text-yellow-500';
+                    bgColor = 'bg-yellow-50';
+                }
 
                 div.innerHTML = `
                     <div class="flex justify-between items-start mb-2">
-                        <div class="flex items-center">
-                            <div class="w-8 h-8 rounded bg-slate-100 flex items-center justify-center mr-3">
-                                <i class="fas ${icon}"></i>
+                        <div class="flex items-start flex-1 min-w-0">
+                            <div class="w-8 h-8 rounded ${bgColor} flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
+                                <i class="fas ${icon} text-sm"></i>
                             </div>
-                            <div>
-                                <h4 class="font-bold text-slate-800 text-sm">${menu.menuName}</h4>
-                                <p class="text-xs text-slate-500">${menu.date} • FC: ${menu.fcPercentage.toFixed(0)}%</p>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-slate-800 text-sm truncate">${menu.menuName}</h4>
+                                <div class="flex flex-wrap items-center gap-1 mt-1">
+                                    <span class="text-xs text-slate-500">${menu.date.split(',')[0]}</span>
+                                    <span class="text-xs px-1.5 py-0.5 rounded-full ${menu.fcPercentage <= 35 ? 'bg-emerald-100 text-emerald-800' : menu.fcPercentage <= 45 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">
+                                        FC: ${menu.fcPercentage.toFixed(0)}%
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1">
+                                    HPP: Rp ${formatNum(menu.costPerServing)} | Jual: Rp ${formatNum(menu.sellingPrice)}
+                                </p>
                             </div>
                         </div>
                     </div>
-                    <div class="flex border-t pt-2 gap-2 mt-2">
-                        <button onclick="viewMenuDetail(${menu.id})" class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 py-1.5 rounded text-slate-700">
+                    <div class="flex border-t pt-2 gap-1 sm:gap-2 mt-2">
+                        <button onclick="viewMenuDetail(${menu.id})" 
+                                class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 py-1.5 sm:py-2 rounded text-slate-700 font-medium transition-colors">
                             <i class="fas fa-eye mr-1"></i> Detail
                         </button>
-                        <button onclick="deleteMenu(${menu.id})" class="px-3 text-xs bg-red-50 hover:bg-red-100 text-red-500 rounded transition">
+                        <button onclick="deleteMenu(${menu.id})" 
+                                class="px-3 text-xs bg-red-50 hover:bg-red-100 text-red-500 rounded transition-colors font-medium">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -457,7 +810,7 @@
                 savedMenus = savedMenus.filter(m => m.id !== id);
                 saveToStorage();
                 renderSavedMenus();
-                showToast('Menu dihapus', 'info');
+                showToast('Menu berhasil dihapus', 'info');
             }
         }
 
@@ -477,96 +830,142 @@
             tbody.innerHTML = '';
             menu.ingredients.forEach(ing => {
                 const tr = document.createElement('tr');
-                tr.className = 'border-b last:border-0';
+                tr.className = 'border-b last:border-0 hover:bg-slate-50';
                 tr.innerHTML = `
-                    <td class="py-2">
-                        <div class="font-medium text-slate-700">${ing.name}</div>
-                        <div class="text-xs text-slate-500">${ing.usedQty} ${ing.unit}</div>
+                    <td class="py-2 px-2">
+                        <div class="font-medium text-slate-700 text-xs sm:text-sm">${ing.name}</div>
+                        <div class="text-xs text-slate-500">${ing.usedQty} ${ing.unit} per porsi</div>
                     </td>
-                    <td class="py-2 text-right font-medium text-slate-600">Rp ${formatNum(ing.costPerPortion)}</td>
+                    <td class="py-2 px-2 text-right font-medium text-slate-600 text-xs sm:text-sm">
+                        Rp ${formatNum(ing.costPerPortion)}
+                    </td>
                 `;
                 tbody.appendChild(tr);
             });
 
+            // Update download button
             const btnDownload = document.getElementById('viewModalDownloadBtn');
-            const newBtn = btnDownload.cloneNode(true);
-            btnDownload.parentNode.replaceChild(newBtn, btnDownload);
-            
-            newBtn.addEventListener('click', () => {
-                generatePDF(menu);
-            });
+            btnDownload.onclick = () => generatePDF(menu);
 
             openModal('viewModal');
         }
 
         function openModal(id) {
-            document.getElementById(id).classList.add('show');
+            const modal = document.getElementById(id);
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
         }
 
         function closeModal(id) {
-            document.getElementById(id).classList.remove('show');
+            const modal = document.getElementById(id);
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
         }
 
         // --- PDF GENERATOR ---
 
         function generatePDF(data) {
             const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
+            const doc = new jsPDF('p', 'mm', 'a4');
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const margin = 15;
 
+            // Header
             doc.setFont("helvetica", "bold");
             doc.setFontSize(18);
             doc.setTextColor(40, 167, 69);
-            doc.text("Laporan Food Cost", 105, 20, null, null, "center");
+            doc.text("LAPORAN FOOD COST", pageWidth / 2, margin + 5, { align: "center" });
             
-            doc.setFontSize(12);
+            // Menu Info
+            doc.setFontSize(11);
             doc.setTextColor(0, 0, 0);
-            doc.text(`Menu: ${data.menuName}`, 20, 40);
-            doc.text(`Tanggal: ${data.date}`, 150, 40);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Menu: ${data.menuName}`, margin, margin + 20);
+            doc.text(`Tanggal: ${data.date}`, pageWidth - margin, margin + 20, { align: "right" });
+            doc.text(`Kategori: ${data.category.charAt(0).toUpperCase() + data.category.slice(1)}`, margin, margin + 27);
+            doc.text(`Porsi: ${data.servings}`, pageWidth - margin, margin + 27, { align: "right" });
 
-            doc.setDrawColor(200);
+            // Stats Box
+            doc.setDrawColor(220, 220, 220);
             doc.setFillColor(245, 247, 250);
-            doc.rect(20, 45, 170, 30, 'F');
+            doc.roundedRect(margin, margin + 35, pageWidth - 2*margin, 25, 3, 3, 'F');
             
             doc.setFontSize(10);
-            doc.text("Harga Jual", 30, 55);
-            doc.text("HPP / Porsi", 80, 55);
-            doc.text("Food Cost %", 130, 55);
+            doc.setTextColor(100, 100, 100);
+            doc.text("Harga Jual", margin + 10, margin + 47);
+            doc.text("HPP / Porsi", margin + 60, margin + 47);
+            doc.text("Food Cost %", margin + 110, margin + 47);
+            doc.text("Profit Total", margin + 160, margin + 47);
             
             doc.setFontSize(12);
             doc.setFont("helvetica", "bold");
-            doc.text(`Rp ${formatNum(data.sellingPrice)}`, 30, 65);
-            doc.text(`Rp ${formatNum(data.costPerServing)}`, 80, 65);
-            doc.text(`${data.fcPercentage.toFixed(1)}%`, 130, 65);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Rp ${formatNum(data.sellingPrice)}`, margin + 10, margin + 57);
+            doc.text(`Rp ${formatNum(data.costPerServing)}`, margin + 60, margin + 57);
+            
+            // Color code FC percentage
+            if(data.fcPercentage <= 35) doc.setTextColor(40, 167, 69);
+            else if(data.fcPercentage <= 45) doc.setTextColor(245, 158, 11);
+            else doc.setTextColor(239, 68, 68);
+            doc.text(`${data.fcPercentage.toFixed(1)}%`, margin + 110, margin + 57);
+            
+            doc.setTextColor(40, 167, 69);
+            doc.text(`Rp ${formatNum(data.totalProfit)}`, margin + 160, margin + 57);
 
+            // Ingredients Table
             const tableBody = data.ingredients.map(ing => [
                 ing.name,
                 `${ing.usedQty} ${ing.unit}`,
-                `Rp ${formatNum(ing.price)} / ${ing.buyQty} ${ing.unit}`,
+                `Rp ${formatNum(ing.price)}`,
                 `Rp ${formatNum(ing.costPerPortion)}`
             ]);
 
             doc.autoTable({
-                startY: 85,
-                head: [['Nama Bahan', 'Takaran', 'Harga Beli', 'Biaya/Porsi']],
+                startY: margin + 70,
+                head: [['Bahan', 'Takaran/Porsi', 'Harga Beli', 'Biaya/Porsi']],
                 body: tableBody,
                 theme: 'grid',
-                headStyles: { fillColor: [52, 211, 153] },
-                styles: { fontSize: 9 }
+                headStyles: { 
+                    fillColor: [52, 211, 153],
+                    textColor: [255, 255, 255],
+                    fontSize: 10
+                },
+                bodyStyles: { fontSize: 9 },
+                alternateRowStyles: { fillColor: [250, 250, 250] },
+                margin: { left: margin, right: margin }
             });
 
             const finalY = doc.lastAutoTable.finalY + 10;
+            
+            // Summary
             doc.setFontSize(11);
-            doc.text(`Total Modal Bahan (${data.servings} porsi): Rp ${formatNum(data.totalBatchCost || (data.costPerServing * data.servings))}`, 20, finalY);
-            doc.text(`Total Keuntungan: Rp ${formatNum(data.totalProfit)}`, 20, finalY + 7);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "bold");
+            doc.text("RINGKASAN:", margin, finalY);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Total Modal (${data.servings} porsi): Rp ${formatNum(data.totalBatchCost)}`, margin + 10, finalY + 8);
+            doc.text(`Keuntungan per Porsi: Rp ${formatNum(data.totalProfit / data.servings)}`, margin + 10, finalY + 16);
+            doc.text(`Margin Profit: ${((data.totalProfit / (data.sellingPrice * data.servings)) * 100).toFixed(1)}%`, margin + 10, finalY + 24);
 
-            doc.save(`Laporan_${data.menuName.replace(/\s/g, '_')}.pdf`);
-            showToast('PDF berhasil didownload!');
+            // Footer
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.text(`Dibuat dengan Food Cost Calculator`, pageWidth / 2, 290, { align: "center" });
+
+            // Save PDF
+            const fileName = `FoodCost_${data.menuName.replace(/[^a-z0-9]/gi, '_')}.pdf`;
+            doc.save(fileName);
+            showToast('PDF berhasil diunduh!', 'success');
         }
 
         // --- STORAGE UTILS ---
 
         function saveToStorage() {
-            localStorage.setItem('fcc_savedMenus', JSON.stringify(savedMenus));
+            try {
+                localStorage.setItem('fcc_savedMenus', JSON.stringify(savedMenus));
+            } catch (e) {
+                showToast('Gagal menyimpan: penyimpanan penuh!', 'error');
+            }
         }
 
         function loadFromStorage() {
@@ -578,40 +977,97 @@
                 } catch (e) {
                     console.error("Data rusak", e);
                     savedMenus = [];
+                    showToast('Data rusak, reset ke default', 'error');
                 }
             }
         }
 
         function clearAllData() {
-            if(confirm("Yakin hapus semua data?")) {
+            if(confirm("Yakin hapus SEMUA data? Aksi ini tidak dapat dibatalkan.")) {
                 localStorage.removeItem('fcc_savedMenus');
-                location.reload();
+                ingredients = [];
+                savedMenus = [];
+                currentCalculation = null;
+                renderIngredients();
+                renderSavedMenus();
+                resetForm();
+                showToast('Semua data berhasil direset!', 'info');
             }
         }
 
         function resetForm() {
+            if(ingredients.length > 0 || els.menuName.value || els.sellingPrice.value) {
+                if(!confirm("Reset form akan menghapus semua bahan dan perhitungan saat ini. Lanjutkan?")) {
+                    return;
+                }
+            }
+            
             els.menuName.value = '';
             els.sellingPrice.value = '';
+            els.servings.value = '1';
+            els.menuCategory.value = 'makanan';
             els.resultSection.classList.add('hidden');
             ingredients = [];
             currentCalculation = null;
             renderIngredients();
+            
+            showToast('Form berhasil direset', 'info');
         }
 
+        // --- UTILITY FUNCTIONS ---
+
         function formatNum(num) {
-            return num.toLocaleString('id-ID', { maximumFractionDigits: 0 });
+            if(isNaN(num)) return '0';
+            return Math.round(num).toLocaleString('id-ID');
         }
 
         function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = msg;
+            const icon = toast.querySelector('i');
+            const message = document.getElementById('toastMessage');
             
-            if(type === 'error') toast.style.backgroundColor = '#ef4444';
-            else toast.style.backgroundColor = '#10b981';
-
+            // Set color based on type
+            switch(type) {
+                case 'success':
+                    toast.style.backgroundColor = '#10b981';
+                    icon.className = 'fas fa-check-circle mr-2 sm:mr-3 text-base sm:text-lg';
+                    break;
+                case 'error':
+                    toast.style.backgroundColor = '#ef4444';
+                    icon.className = 'fas fa-exclamation-circle mr-2 sm:mr-3 text-base sm:text-lg';
+                    break;
+                case 'info':
+                    toast.style.backgroundColor = '#3b82f6';
+                    icon.className = 'fas fa-info-circle mr-2 sm:mr-3 text-base sm:text-lg';
+                    break;
+                case 'warning':
+                    toast.style.backgroundColor = '#f59e0b';
+                    icon.className = 'fas fa-exclamation-triangle mr-2 sm:mr-3 text-base sm:text-lg';
+                    break;
+            }
+            
+            message.textContent = msg;
             toast.classList.add('show');
-            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => { 
+                toast.classList.remove('show'); 
+            }, 3000);
         }
+
+        // Close modal on outside click
+        document.addEventListener('click', (e) => {
+            if(e.target.classList.contains('modal')) {
+                closeModal(e.target.id);
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'Escape') {
+                closeModal('viewModal');
+            }
+        });
     </script>
 </body>
 </html>
