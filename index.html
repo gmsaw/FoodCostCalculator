@@ -3,937 +3,615 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Cost Calculator - Minimal & Segar</title>
-    <!-- Tailwind CSS -->
+    <title>Food Cost Calculator - Detail & Transparan</title>
     <link href="./src/output.css" rel="stylesheet">
-    <!-- Google Fonts - Marcellus -->
     <link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
-    <!-- Icon -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- jsPDF untuk ekspor PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    
     <style>
-        body {
-            font-family: 'Marcellus', serif;
+        body { font-family: 'Marcellus', serif; }
+        .bg-gradient-fresh { background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); }
+        .btn-primary { background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%); transition: all 0.3s ease; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(34, 197, 94, 0.3); }
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center;
+            z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s ease;
         }
-        .font-marcellus {
-            font-family: 'Marcellus', serif;
+        .modal.show { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: white; border-radius: 16px; width: 90%; max-width: 600px;
+            max-height: 90vh; overflow-y: auto; transform: translateY(20px); transition: transform 0.3s ease;
         }
-        .bg-gradient-fresh {
-            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
-        }
-        .card-shadow {
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
-            transition: all 0.3s ease;
-        }
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(34, 197, 94, 0.3);
-        }
-        .btn-secondary {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-            transition: all 0.3s ease;
-        }
-        .btn-secondary:hover {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
-        }
-        .result-card {
-            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-            border-left: 4px solid #4ade80;
-        }
-        .ingredient-item {
-            transition: all 0.2s ease;
-        }
-        .ingredient-item:hover {
-            background-color: #f8fafc;
-        }
+        .modal.show .modal-content { transform: translateY(0); }
         .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 12px 20px;
-            background: #10b981;
-            color: white;
-            border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-            z-index: 1000;
-            transform: translateY(100px);
-            opacity: 0;
-            transition: all 0.3s ease;
+            position: fixed; bottom: 20px; right: 20px; padding: 12px 20px;
+            background: #10b981; color: white; border-radius: 8px;
+            transform: translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 3000;
         }
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
+        .toast.show { transform: translateY(0); opacity: 1; }
     </style>
 </head>
 <body class="bg-gradient-fresh min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-5xl">
-        <!-- Header -->
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
         <header class="text-center mb-12">
             <h1 class="text-4xl md:text-5xl font-bold text-slate-800 mb-4">Kalkulator Food Cost</h1>
-            <p class="text-lg text-slate-600 max-w-2xl mx-auto">Hitung biaya produksi makanan dengan mudah dan akurat. Data disimpan otomatis di browser Anda.</p>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto">Hitung HPP dengan rincian detail dan transparan.</p>
             
-            <!-- Local Storage Info -->
             <div class="mt-4 flex justify-center items-center space-x-4">
-                <div class="text-sm text-slate-500">
-                    <i class="fas fa-history mr-1"></i>
-                    <span id="lastSaved">Belum disimpan</span>
-                </div>
-                <button id="clearStorage" class="text-sm text-red-500 hover:text-red-700 flex items-center">
-                    <i class="fas fa-trash mr-1"></i> Hapus Semua Data
+                <button id="clearStorage" class="text-sm text-red-500 hover:text-red-700 flex items-center bg-white px-3 py-1 rounded shadow">
+                    <i class="fas fa-trash mr-1"></i> Reset Data
                 </button>
             </div>
         </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Input Section -->
-            <div class="lg:col-span-2">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <div class="lg:col-span-2 space-y-8">
+                
                 <div class="bg-white rounded-2xl p-6 card-shadow">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-2xl font-bold text-slate-800 flex items-center">
-                            <i class="fas fa-carrot text-emerald-500 mr-3"></i> Daftar Bahan Baku
-                        </h2>
-                        
-                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                        <i class="fas fa-carrot text-emerald-500 mr-3"></i> Bahan Baku
+                    </h2>
                     
-                    <!-- Form Tambah Bahan -->
-                    <div class="mb-8 p-4 bg-slate-50 rounded-xl">
-                        <h3 class="text-lg font-semibold text-slate-700 mb-4">Tambah Bahan Baru</h3>
+                    <div class="mb-6 p-4 bg-slate-50 rounded-xl space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-slate-600 mb-2">Nama Bahan</label>
-                                <input type="text" id="ingredientName" placeholder="Contoh: Beras, Ayam, Telur" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                            <input type="text" id="ingredientName" placeholder="Nama Bahan (ex: Telur)" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <input type="number" id="ingredientPrice" placeholder="Harga Beli (Rp)" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                            
+                            <div class="flex space-x-2">
+                                <input type="number" id="ingredientQty" placeholder="Jml Beli" class="w-full p-3 border rounded-lg outline-none">
+                                <input type="text" id="ingredientUnit" placeholder="Satuan (kg)" class="w-full p-3 border rounded-lg outline-none">
                             </div>
-                            <div>
-                                <label class="block text-slate-600 mb-2">Harga Beli (Rp)</label>
-                                <input type="number" id="ingredientPrice" placeholder="Contoh: 25000" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                            </div>
-                            <div>
-                                <label class="block text-slate-600 mb-2">Jumlah yang Dibeli</label>
-                                <input type="number" id="ingredientQty" placeholder="Contoh: 1" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                            </div>
-                            <div>
-                                <label class="block text-slate-600 mb-2">Satuan</label>
-                                <input type="text" id="ingredientUnit" placeholder="Contoh: kg, liter, butir" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-slate-600 mb-2">Jumlah yang Digunakan per Porsi</label>
-                                <div class="flex items-center">
-                                    <input type="number" id="ingredientUsed" placeholder="Contoh: 0.2" step="0.01" class="flex-grow p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                                    <span class="ml-4 text-slate-600 min-w-[60px]" id="unitDisplay">satuan</span>
-                                </div>
+                            
+                            <div class="flex items-center space-x-2">
+                                <input type="number" id="ingredientUsed" placeholder="Dipakai/Porsi" step="0.01" class="w-full p-3 border rounded-lg outline-none">
+                                <span class="text-slate-500 text-sm" id="unitDisplay">unit</span>
                             </div>
                         </div>
-                        <div class="mt-6 text-center">
-                            <button id="addIngredient" class="btn-primary text-white font-semibold py-3 px-8 rounded-lg">
-                                <i class="fas fa-plus-circle mr-2"></i> Tambah Bahan
-                            </button>
-                        </div>
+                        <button id="addIngredient" class="w-full btn-primary text-white font-semibold py-2 rounded-lg">
+                            <i class="fas fa-plus mr-2"></i> Tambah Bahan
+                        </button>
                     </div>
                     
-                    <!-- Daftar Bahan -->
-                    <div>
-                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
-                            <i class="fas fa-list-ul text-emerald-500 mr-3"></i> Bahan yang Telah Ditambahkan
-                            <span class="ml-2 bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full" id="ingredientCount">0</span>
-                        </h3>
-                        <div id="ingredientsList" class="space-y-4 max-h-80 overflow-y-auto pr-2">
-                            <!-- Daftar bahan akan muncul di sini -->
-                            <div class="text-center py-8 text-slate-400" id="emptyState">
-                                <i class="fas fa-utensils text-4xl mb-4"></i>
-                                <p class="text-lg">Belum ada bahan ditambahkan</p>
-                                <p class="text-sm">Mulai dengan menambahkan bahan baku Anda</p>
-                            </div>
-                        </div>
+                    <div id="ingredientsList" class="space-y-3 max-h-60 overflow-y-auto">
+                        <p class="text-center text-slate-400 py-4" id="emptyState">Belum ada bahan ditambahkan.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-book text-blue-500 mr-3"></i> Menu Tersimpan
+                        </h2>
+                        <span id="menuCount" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">0</span>
+                    </div>
+                    <div id="savedMenus" class="space-y-3 max-h-80 overflow-y-auto">
+                        <p class="text-center text-slate-400 py-4" id="emptyMenuState">Belum ada menu disimpan.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Result Section -->
-            <div class="lg:col-span-1">
-                <div class="sticky top-8">
-                    <div class="bg-white rounded-2xl p-6 card-shadow mb-6">
-                        <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
-                            <i class="fas fa-calculator text-emerald-500 mr-3"></i> Perhitungan
-                        </h2>
-                        
-                        <div class="mb-6">
-                            <label class="block text-slate-600 mb-2">Harga Jual per Porsi (Rp)</label>
-                            <input type="number" id="sellingPrice" placeholder="Contoh: 25000" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+            <div class="lg:col-span-2">
+                <div class="sticky top-8 bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                        <i class="fas fa-calculator text-emerald-500 mr-3"></i> Output Perhitungan
+                    </h2>
+
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <label class="text-sm text-slate-500">Nama Menu</label>
+                            <input type="text" id="menuName" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
                         </div>
-                        
-                        <div class="mb-6">
-                            <label class="block text-slate-600 mb-2">Jumlah Porsi yang Dihasilkan</label>
-                            <input type="number" id="servings" placeholder="Contoh: 10" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-sm text-slate-500">Harga Jual (Rp)</label>
+                                <input type="number" id="sellingPrice" class="w-full p-3 border rounded-lg outline-none">
+                            </div>
+                            <div>
+                                <label class="text-sm text-slate-500">Porsi Dihasilkan</label>
+                                <input type="number" id="servings" value="1" class="w-full p-3 border rounded-lg outline-none">
+                            </div>
                         </div>
-                        
-                        <button id="calculateBtn" class="w-full btn-primary text-white font-semibold py-3 px-4 rounded-lg text-lg mb-4">
-                            <i class="fas fa-calculator mr-2"></i> Hitung Food Cost
-                        </button>
-                        
-                        <!-- Download PDF Button -->
-                        <button id="downloadPdf" class="w-full btn-secondary text-white font-semibold py-3 px-4 rounded-lg text-lg mb-4">
-                            <i class="fas fa-file-pdf mr-2"></i> Download Laporan PDF
-                        </button>
-                        
-                        <!-- Reset Button -->
-                        <button id="resetBtn" class="w-full bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg text-lg hover:bg-slate-200 transition">
-                            <i class="fas fa-redo-alt mr-2"></i> Reset Semua
-                        </button>
+                        <div>
+                            <label class="text-sm text-slate-500">Kategori</label>
+                            <select id="menuCategory" class="w-full p-3 border rounded-lg outline-none bg-white">
+                                <option value="makanan">Makanan</option>
+                                <option value="minuman">Minuman</option>
+                                <option value="snack">Snack</option>
+                            </select>
+                        </div>
                     </div>
-                    
-                    <!-- Result Display -->
-                    <div id="resultSection" class="hidden result-card rounded-2xl p-6 card-shadow">
-                        <div class="flex justify-between items-center mb-6">
-                            <h2 class="text-2xl font-bold text-slate-800 flex items-center">
-                                <i class="fas fa-chart-pie text-emerald-500 mr-3"></i> Hasil Perhitungan
-                            </h2>
-                            <div class="text-sm text-slate-500">
-                                <i class="fas fa-calendar-alt mr-1"></i>
-                                <span id="calculationDate">-</span>
+
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <button id="calculateBtn" class="col-span-2 bg-slate-800 text-white py-3 rounded-lg hover:bg-slate-700">Hitung & Lihat Detail</button>
+                        <button id="saveMenuBtn" class="btn-primary text-white py-3 rounded-lg">Simpan Menu</button>
+                        <button id="downloadPdfCurrent" class="bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600">Download PDF</button>
+                        <button id="resetBtn" class="col-span-2 bg-slate-100 text-slate-600 py-2 rounded-lg text-sm hover:bg-slate-200">Reset Form</button>
+                    </div>
+
+                    <div id="resultSection" class="hidden border-t pt-4">
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="text-slate-600">HPP (Modal) / Porsi</span>
+                            <span id="costPerServing" class="text-2xl font-bold text-slate-800">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="text-slate-600">Food Cost %</span>
+                            <div class="text-right">
+                                <span id="foodCostPercentage" class="text-2xl font-bold text-emerald-600">0%</span>
+                                <p id="costStatus" class="text-xs text-emerald-600">Ideal</p>
                             </div>
                         </div>
                         
-                        <div class="space-y-5">
-                            <div class="flex justify-between items-center pb-4 border-b border-slate-200">
-                                <div>
-                                    <p class="text-slate-600">Total Biaya Bahan</p>
-                                    <p class="text-sm text-slate-500">Untuk semua porsi</p>
-                                </div>
-                                <p id="totalCost" class="text-2xl font-bold text-slate-800">Rp 0</p>
+                        <div id="calculationDetails" class="mt-4 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm space-y-3">
                             </div>
-                            
-                            <div class="flex justify-between items-center pb-4 border-b border-slate-200">
-                                <div>
-                                    <p class="text-slate-600">Biaya per Porsi</p>
-                                    <p class="text-sm text-slate-500">Food cost per porsi</p>
-                                </div>
-                                <p id="costPerServing" class="text-2xl font-bold text-slate-800">Rp 0</p>
+
+                        <div class="bg-emerald-50 p-3 rounded-lg flex justify-between items-center mt-4 border border-emerald-100">
+                            <div>
+                                <span class="text-emerald-800 font-semibold block">Profit / Porsi</span>
+                                <span class="text-emerald-600 text-xs">Harga Jual - HPP</span>
                             </div>
-                            
-                            <div class="flex justify-between items-center pb-4 border-b border-slate-200">
-                                <div>
-                                    <p class="text-slate-600">Harga Jual per Porsi</p>
-                                    <p class="text-sm text-slate-500">Harga yang Anda tetapkan</p>
-                                </div>
-                                <p id="sellingPriceDisplay" class="text-2xl font-bold text-slate-800">Rp 0</p>
-                            </div>
-                            
-                            <div class="flex justify-between items-center">
-                                <div>
-                                    <p class="text-slate-600">Persentase Food Cost</p>
-                                    <p class="text-sm text-slate-500">% dari harga jual</p>
-                                </div>
-                                <div>
-                                    <p id="foodCostPercentage" class="text-2xl font-bold text-emerald-600">0%</p>
-                                    <p id="costStatus" class="text-sm text-right mt-1 text-emerald-600">Ideal</p>
-                                </div>
-                            </div>
-                            
-                            <div class="mt-6 p-4 bg-emerald-50 rounded-lg">
-                                <div class="flex justify-between items-center">
-                                    <div>
-                                        <p class="text-slate-700 font-semibold">Estimasi Keuntungan</p>
-                                        <p class="text-sm text-slate-600">Untuk semua porsi</p>
-                                    </div>
-                                    <p id="totalProfit" class="text-2xl font-bold text-emerald-700">Rp 0</p>
-                                </div>
-                            </div>
-                            
-                            <div class="mt-6 p-4 bg-blue-50 rounded-lg">
-                                <h4 class="font-semibold text-slate-800 mb-2">Keterangan:</h4>
-                                <ul class="text-sm text-slate-600 space-y-1">
-                                    <li><span class="inline-block w-2 h-2 bg-emerald-500 rounded-full mr-2"></span> < 30%: Sangat Baik</li>
-                                    <li><span class="inline-block w-2 h-2 bg-yellow-500 rounded-full mr-2"></span> 30-40%: Baik</li>
-                                    <li><span class="inline-block w-2 h-2 bg-orange-500 rounded-full mr-2"></span> 40-50%: Cukup</li>
-                                    <li><span class="inline-block w-2 h-2 bg-red-500 rounded-full mr-2"></span> > 50%: Perlu Evaluasi</li>
-                                </ul>
-                            </div>
+                            <span id="profitPerServing" class="text-xl font-bold text-emerald-700">Rp 0</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        
-        <!-- Footer -->
-        <footer class="mt-12 text-center text-slate-500 text-sm">
-            <p>© 2026 Kalkulator Food Cost | Data disimpan di browser Anda | 
-                <button id="exportData" class="text-blue-500 hover:text-blue-700 ml-1">Ekspor Data</button> | 
-                <button id="importData" class="text-blue-500 hover:text-blue-700 ml-1">Impor Data</button>
-            </p>
-            <input type="file" id="importFile" class="hidden" accept=".json">
+
+        <footer class="mt-12 text-center text-slate-400 text-sm">
+            <p>&copy; 2026 Food Cost Calculator.</p>
         </footer>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="toast">
-        <div class="flex items-center">
-            <i class="fas fa-check-circle mr-2"></i>
-            <span id="toastMessage">Data berhasil disimpan!</span>
+    <div id="viewModal" class="modal">
+        <div class="modal-content p-0 overflow-hidden">
+            <div class="bg-slate-800 text-white p-4 flex justify-between items-center">
+                <h3 class="text-lg font-bold" id="viewModalTitle">Detail Menu</h3>
+                <button onclick="closeModal('viewModal')" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-50 p-3 rounded">
+                        <p class="text-xs text-slate-500">Harga Jual</p>
+                        <p class="font-bold text-lg" id="viewSellingPrice">Rp 0</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded">
+                        <p class="text-xs text-slate-500">HPP / Porsi</p>
+                        <p class="font-bold text-lg" id="viewHpp">Rp 0</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded">
+                        <p class="text-xs text-slate-500">Food Cost</p>
+                        <p class="font-bold text-lg" id="viewFc">0%</p>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded">
+                        <p class="text-xs text-emerald-600">Profit Total</p>
+                        <p class="font-bold text-lg text-emerald-700" id="viewProfit">Rp 0</p>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-slate-700 mb-3 border-b pb-2">Komposisi Bahan</h4>
+                <div class="overflow-y-auto max-h-40 mb-6">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-600">
+                            <tr>
+                                <th class="p-2">Bahan</th>
+                                <th class="p-2 text-right">Biaya/Porsi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="viewIngredientsTable"></tbody>
+                    </table>
+                </div>
+
+                <div class="flex gap-3">
+                    <button id="viewModalDownloadBtn" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded">
+                        <i class="fas fa-file-pdf mr-2"></i> Download Laporan
+                    </button>
+                    <button onclick="closeModal('viewModal')" class="px-4 py-2 border rounded text-slate-600 hover:bg-slate-100">Tutup</button>
+                </div>
+            </div>
         </div>
     </div>
 
+    <div id="toast" class="toast shadow-lg flex items-center">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="toastMessage">Berhasil!</span>
+    </div>
+
     <script>
-        // Data untuk menyimpan bahan-bahan
+        // --- STATE MANAGEMENT ---
         let ingredients = [];
-        let calculationData = null;
-        let lastSaveTime = null;
-        
-        // Element references
-        const ingredientName = document.getElementById('ingredientName');
-        const ingredientPrice = document.getElementById('ingredientPrice');
-        const ingredientQty = document.getElementById('ingredientQty');
-        const ingredientUnit = document.getElementById('ingredientUnit');
-        const ingredientUsed = document.getElementById('ingredientUsed');
-        const unitDisplay = document.getElementById('unitDisplay');
-        const addIngredientBtn = document.getElementById('addIngredient');
-        const ingredientsList = document.getElementById('ingredientsList');
-        const emptyState = document.getElementById('emptyState');
-        const ingredientCount = document.getElementById('ingredientCount');
-        const calculateBtn = document.getElementById('calculateBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const sellingPrice = document.getElementById('sellingPrice');
-        const servings = document.getElementById('servings');
-        const resultSection = document.getElementById('resultSection');
-        const totalCost = document.getElementById('totalCost');
-        const costPerServing = document.getElementById('costPerServing');
-        const sellingPriceDisplay = document.getElementById('sellingPriceDisplay');
-        const foodCostPercentage = document.getElementById('foodCostPercentage');
-        const costStatus = document.getElementById('costStatus');
-        const totalProfit = document.getElementById('totalProfit');
-        const calculationDate = document.getElementById('calculationDate');
-        const downloadPdfBtn = document.getElementById('downloadPdf');
-        const clearStorageBtn = document.getElementById('clearStorage');
-        const lastSaved = document.getElementById('lastSaved');
-        const exportDataBtn = document.getElementById('exportData');
-        const importDataBtn = document.getElementById('importData');
-        const importFile = document.getElementById('importFile');
-        const toast = document.getElementById('toast');
-        const toastMessage = document.getElementById('toastMessage');
-        
-        // Update unit display saat satuan diisi
-        ingredientUnit.addEventListener('input', function() {
-            unitDisplay.textContent = this.value || 'satuan';
+        let savedMenus = [];
+        let currentCalculation = null;
+
+        // --- DOM ELEMENTS ---
+        const els = {
+            ingName: document.getElementById('ingredientName'),
+            ingPrice: document.getElementById('ingredientPrice'),
+            ingQty: document.getElementById('ingredientQty'),
+            ingUnit: document.getElementById('ingredientUnit'),
+            ingUsed: document.getElementById('ingredientUsed'),
+            unitDisplay: document.getElementById('unitDisplay'),
+            ingList: document.getElementById('ingredientsList'),
+            menuName: document.getElementById('menuName'),
+            sellingPrice: document.getElementById('sellingPrice'),
+            servings: document.getElementById('servings'),
+            menuCategory: document.getElementById('menuCategory'),
+            savedList: document.getElementById('savedMenus'),
+            resultSection: document.getElementById('resultSection'),
+            detailSection: document.getElementById('calculationDetails'),
+            elCostPerServing: document.getElementById('costPerServing'),
+            elFcPercentage: document.getElementById('foodCostPercentage'),
+            elProfit: document.getElementById('profitPerServing'),
+            elStatus: document.getElementById('costStatus'),
+            menuCount: document.getElementById('menuCount')
+        };
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            
+            // Event Listeners
+            els.ingUnit.addEventListener('input', (e) => els.unitDisplay.textContent = e.target.value || 'unit');
+            document.getElementById('addIngredient').addEventListener('click', addIngredient);
+            document.getElementById('calculateBtn').addEventListener('click', calculate);
+            document.getElementById('saveMenuBtn').addEventListener('click', saveMenu);
+            document.getElementById('resetBtn').addEventListener('click', resetForm);
+            document.getElementById('clearStorage').addEventListener('click', clearAllData);
+            document.getElementById('downloadPdfCurrent').addEventListener('click', () => {
+                if(currentCalculation) generatePDF(currentCalculation);
+                else showToast("Hitung dulu sebelum download!", "error");
+            });
         });
-        
-        // Toast notification
-        function showToast(message, type = 'success') {
-            toastMessage.textContent = message;
-            
-            // Set warna berdasarkan jenis pesan
-            if (type === 'success') {
-                toast.style.background = '#10b981';
-            } else if (type === 'error') {
-                toast.style.background = '#ef4444';
-            } else if (type === 'info') {
-                toast.style.background = '#3b82f6';
+
+        // --- CORE FUNCTIONS ---
+
+        function addIngredient() {
+            if (!els.ingName.value || !els.ingPrice.value || !els.ingUsed.value) {
+                showToast('Lengkapi data bahan!', 'error'); return;
             }
+
+            const item = {
+                id: Date.now(),
+                name: els.ingName.value,
+                price: parseFloat(els.ingPrice.value),
+                buyQty: parseFloat(els.ingQty.value) || 1,
+                unit: els.ingUnit.value || 'pcs',
+                usedQty: parseFloat(els.ingUsed.value)
+            };
+
+            // Hitung harga per satuan kecil, lalu dikali jumlah pakai
+            const pricePerUnit = item.price / item.buyQty;
+            item.costPerPortion = pricePerUnit * item.usedQty;
+
+            ingredients.push(item);
+            renderIngredients();
             
-            toast.classList.add('show');
-            
-            // Sembunyikan setelah 3 detik
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
+            // Reset input kecil
+            els.ingName.value = ''; els.ingPrice.value = ''; els.ingUsed.value = '';
+            els.ingName.focus();
         }
-        
-        // Simpan data ke local storage
-        function saveToLocalStorage() {
-            try {
-                const data = {
-                    ingredients: ingredients,
-                    sellingPrice: sellingPrice.value,
-                    servings: servings.value,
-                    calculationData: calculationData,
-                    lastSave: new Date().toISOString()
-                };
-                
-                localStorage.setItem('foodCostData', JSON.stringify(data));
-                
-                // Update waktu penyimpanan terakhir
-                lastSaveTime = new Date();
-                lastSaved.textContent = `Disimpan: ${formatTime(lastSaveTime)}`;
-                
-                // Update status penyimpanan
-                document.getElementById('saveStatus').innerHTML = `
-                    <i class="fas fa-save mr-2"></i>
-                    <span>Data tersimpan di browser</span>
-                `;
-                
-                return true;
-            } catch (error) {
-                console.error('Gagal menyimpan ke local storage:', error);
-                showToast('Gagal menyimpan data', 'error');
-                return false;
-            }
-        }
-        
-        // Muat data dari local storage
-        function loadFromLocalStorage() {
-            try {
-                const savedData = localStorage.getItem('foodCostData');
-                
-                if (savedData) {
-                    const data = JSON.parse(savedData);
-                    
-                    // Muat bahan-bahan
-                    if (data.ingredients && Array.isArray(data.ingredients)) {
-                        ingredients = data.ingredients;
-                        updateIngredientsList();
-                    }
-                    
-                    // Muat form input
-                    if (data.sellingPrice) sellingPrice.value = data.sellingPrice;
-                    if (data.servings) servings.value = data.servings;
-                    
-                    // Muat data perhitungan
-                    if (data.calculationData) {
-                        calculationData = data.calculationData;
-                        displayCalculationResults(calculationData);
-                    }
-                    
-                    // Tampilkan waktu penyimpanan terakhir
-                    if (data.lastSave) {
-                        lastSaveTime = new Date(data.lastSave);
-                        lastSaved.textContent = `Disimpan: ${formatTime(lastSaveTime)}`;
-                    }
-                    
-                    showToast('Data berhasil dimuat dari penyimpanan lokal', 'success');
-                    return true;
-                }
-            } catch (error) {
-                console.error('Gagal memuat dari local storage:', error);
-                showToast('Gagal memuat data dari penyimpanan', 'error');
-            }
-            
-            return false;
-        }
-        
-        // Hapus semua data dari local storage
-        function clearLocalStorage() {
-            if (confirm('Apakah Anda yakin ingin menghapus semua data yang disimpan di browser?')) {
-                localStorage.removeItem('foodCostData');
-                ingredients = [];
-                sellingPrice.value = '';
-                servings.value = '';
-                calculationData = null;
-                updateIngredientsList();
-                resultSection.classList.add('hidden');
-                lastSaved.textContent = 'Belum disimpan';
-                
-                document.getElementById('saveStatus').innerHTML = `
-                    <i class="fas fa-exclamation-triangle mr-2"></i>
-                    <span>Data tidak disimpan</span>
-                `;
-                
-                showToast('Semua data berhasil dihapus', 'info');
-            }
-        }
-        
-        // Format waktu untuk tampilan
-        function formatTime(date) {
-            return date.toLocaleTimeString('id-ID', { 
-                hour: '2-digit', 
-                minute: '2-digit',
-                second: '2-digit'
-            });
-        }
-        
-        // Format tanggal untuk tampilan
-        function formatDate(date) {
-            return date.toLocaleDateString('id-ID', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            });
-        }
-        
-        // Tambah bahan baru
-        addIngredientBtn.addEventListener('click', function() {
-            // Validasi input
-            if (!ingredientName.value || !ingredientPrice.value || !ingredientQty.value || !ingredientUnit.value || !ingredientUsed.value) {
-                alert('Harap isi semua field untuk menambah bahan!');
+
+        function renderIngredients() {
+            els.ingList.innerHTML = '';
+            if (ingredients.length === 0) {
+                els.ingList.innerHTML = '<p class="text-center text-slate-400 py-4">Belum ada bahan.</p>';
                 return;
             }
-            
-            // Buat objek bahan
-            const ingredient = {
-                id: Date.now(),
-                name: ingredientName.value,
-                price: parseFloat(ingredientPrice.value),
-                qty: parseFloat(ingredientQty.value),
-                unit: ingredientUnit.value,
-                used: parseFloat(ingredientUsed.value),
-                addedDate: new Date().toISOString()
-            };
-            
-            // Tambahkan ke array
-            ingredients.push(ingredient);
-            
-            // Update tampilan daftar bahan
-            updateIngredientsList();
-            
-            // Simpan ke local storage
-            saveToLocalStorage();
-            
-            // Reset form input
-            ingredientName.value = '';
-            ingredientPrice.value = '';
-            ingredientQty.value = '';
-            ingredientUnit.value = '';
-            ingredientUsed.value = '';
-            unitDisplay.textContent = 'satuan';
-            
-            // Tampilkan notifikasi
-            showToast(`Bahan "${ingredient.name}" berhasil ditambahkan`);
-            
-            // Fokus ke input nama bahan
-            ingredientName.focus();
-        });
-        
-        // Hapus bahan dari daftar
-        function removeIngredient(id) {
-            const ingredient = ingredients.find(ing => ing.id === id);
-            
-            if (confirm(`Apakah Anda yakin ingin menghapus "${ingredient.name}" dari daftar?`)) {
-                ingredients = ingredients.filter(ingredient => ingredient.id !== id);
-                updateIngredientsList();
-                saveToLocalStorage();
-                showToast(`Bahan "${ingredient.name}" berhasil dihapus`);
-            }
+
+            ingredients.forEach((ing, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center bg-slate-50 p-3 rounded border border-slate-100';
+                div.innerHTML = `
+                    <div>
+                        <div class="font-bold text-slate-700">${ing.name}</div>
+                        <div class="text-xs text-slate-500">
+                            Pakai: ${ing.usedQty} ${ing.unit} | Biaya: <b>Rp ${formatNum(ing.costPerPortion)}</b>
+                        </div>
+                    </div>
+                    <button onclick="removeIngredient(${index})" class="text-red-400 hover:text-red-600">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                els.ingList.appendChild(div);
+            });
         }
-        
-        // Update tampilan daftar bahan
-        function updateIngredientsList() {
-            // Update jumlah bahan
-            ingredientCount.textContent = ingredients.length;
+
+        function removeIngredient(index) {
+            ingredients.splice(index, 1);
+            renderIngredients();
+        }
+
+        function calculate() {
+            if (ingredients.length === 0) return showToast('Masukkan bahan dulu!', 'error');
+
+            // 1. Hitung total HPP PER PORSI (karena costPerPortion di array ingredients sudah per porsi)
+            const totalHppPerPortion = ingredients.reduce((sum, item) => sum + item.costPerPortion, 0);
             
-            // Sembunyikan empty state jika ada bahan
-            if (ingredients.length > 0) {
-                emptyState.classList.add('hidden');
+            // 2. Ambil variabel
+            const servings = parseFloat(els.servings.value) || 1;
+            const sellingPrice = parseFloat(els.sellingPrice.value) || 0;
+
+            // 3. Hitung Total Modal (Batch)
+            const totalBatchCost = totalHppPerPortion * servings;
+
+            // 4. Hitung Food Cost %
+            const fcPercentage = sellingPrice > 0 ? (totalHppPerPortion / sellingPrice) * 100 : 0;
+            
+            // 5. Hitung Profit
+            const profitPerServing = sellingPrice - totalHppPerPortion;
+            const totalProfit = profitPerServing * servings;
+
+            currentCalculation = {
+                id: Date.now(),
+                menuName: els.menuName.value || 'Tanpa Nama',
+                category: els.menuCategory.value,
+                sellingPrice,
+                servings,
+                ingredients: [...ingredients],
+                costPerServing: totalHppPerPortion,
+                totalBatchCost: totalBatchCost,
+                fcPercentage,
+                totalProfit,
+                date: new Date().toLocaleDateString('id-ID')
+            };
+
+            // --- UPDATE TAMPILAN UTAMA ---
+            els.elCostPerServing.textContent = `Rp ${formatNum(totalHppPerPortion)}`;
+            els.elFcPercentage.textContent = `${fcPercentage.toFixed(1)}%`;
+            els.elProfit.textContent = `Rp ${formatNum(profitPerServing)}`;
+            
+            // Status Warna
+            let color = 'text-emerald-600';
+            let status = 'Sangat Baik (<35%)';
+            if(fcPercentage > 35 && fcPercentage <= 45) { color = 'text-yellow-600'; status = 'Cukup (35-45%)'; }
+            if(fcPercentage > 45) { color = 'text-red-600'; status = 'Tinggi (>45%)'; }
+            
+            els.elFcPercentage.className = `text-2xl font-bold ${color}`;
+            els.elStatus.textContent = status;
+            els.elStatus.className = `text-xs ${color}`;
+
+            // --- INJECT DETAIL PERHITUNGAN (FEATURE BARU) ---
+            els.detailSection.innerHTML = `
+                <div class="font-semibold text-slate-700 mb-2 border-b pb-1">Rincian Kalkulasi:</div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Total Modal Bahan (${ingredients.length} item):</span>
+                    <span class="font-medium">Rp ${formatNum(totalBatchCost)}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Jumlah Porsi yang Dibuat:</span>
+                    <span class="font-medium">${servings} Porsi</span>
+                </div>
+                <div class="flex justify-between border-t border-slate-200 pt-2 mt-2">
+                    <span class="text-slate-500">HPP per Porsi (Modal ÷ Porsi):</span>
+                    <span class="font-bold text-slate-700">Rp ${formatNum(totalHppPerPortion)}</span>
+                </div>
+                <div class="flex justify-between text-xs text-slate-400 mt-1">
+                    <span>Rumus FC%: (${formatNum(totalHppPerPortion)} ÷ ${formatNum(sellingPrice)}) × 100</span>
+                    <span>= ${fcPercentage.toFixed(1)}%</span>
+                </div>
+            `;
+
+            els.resultSection.classList.remove('hidden');
+            showToast('Perhitungan Selesai');
+        }
+
+        function saveMenu() {
+            if (!currentCalculation) {
+                calculate();
+                if (!currentCalculation) return;
+            }
+            savedMenus.push(currentCalculation);
+            saveToStorage();
+            renderSavedMenus();
+            showToast('Menu Berhasil Disimpan!');
+        }
+
+        function renderSavedMenus() {
+            els.savedList.innerHTML = '';
+            els.menuCount.textContent = savedMenus.length;
+
+            if (savedMenus.length === 0) {
+                els.savedList.innerHTML = '<p class="text-center text-slate-400 py-4">Belum ada menu.</p>';
+                return;
+            }
+
+            const sortedMenus = [...savedMenus].reverse();
+
+            sortedMenus.forEach((menu) => {
+                const div = document.createElement('div');
+                div.className = 'bg-white border border-slate-200 p-3 rounded-lg hover:shadow-md transition group';
                 
-                // Buat HTML untuk daftar bahan
-                let ingredientsHTML = '';
-                
-                ingredients.forEach(ingredient => {
-                    const costPerUnit = ingredient.price / ingredient.qty;
-                    const costPerServing = costPerUnit * ingredient.used;
-                    const addedDate = new Date(ingredient.addedDate).toLocaleDateString('id-ID');
-                    
-                    ingredientsHTML += `
-                    <div class="ingredient-item bg-slate-50 p-4 rounded-lg">
-                        <div class="flex justify-between items-start">
-                            <div class="flex-1">
-                                <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-slate-800">${ingredient.name}</h4>
-                                    <span class="text-xs text-slate-500">${addedDate}</span>
-                                </div>
-                                <div class="flex flex-wrap gap-4 mt-2 text-sm text-slate-600">
-                                    <div>Harga: <span class="font-semibold">Rp ${formatNumber(ingredient.price)}</span></div>
-                                    <div>Dibeli: <span class="font-semibold">${ingredient.qty} ${ingredient.unit}</span></div>
-                                    <div>Digunakan: <span class="font-semibold">${ingredient.used} ${ingredient.unit}/porsi</span></div>
-                                </div>
+                let icon = 'fa-utensils text-orange-400';
+                if(menu.category === 'minuman') icon = 'fa-coffee text-blue-400';
+                if(menu.category === 'snack') icon = 'fa-cookie text-yellow-500';
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded bg-slate-100 flex items-center justify-center mr-3">
+                                <i class="fas ${icon}"></i>
                             </div>
-                            <div class="text-right ml-4">
-                                <div class="font-bold text-slate-800 mb-2">Rp ${formatNumber(costPerServing.toFixed(2))}/porsi</div>
-                                <button onclick="removeIngredient(${ingredient.id})" class="text-red-500 hover:text-red-700 text-sm">
-                                    <i class="fas fa-trash-alt mr-1"></i> Hapus
-                                </button>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">${menu.menuName}</h4>
+                                <p class="text-xs text-slate-500">${menu.date} • FC: ${menu.fcPercentage.toFixed(0)}%</p>
                             </div>
                         </div>
                     </div>
-                    `;
-                });
-                
-                ingredientsList.innerHTML = ingredientsHTML;
-            } else {
-                // Tampilkan empty state jika tidak ada bahan
-                emptyState.classList.remove('hidden');
-                ingredientsList.innerHTML = '';
-                ingredientsList.appendChild(emptyState);
-            }
-        }
-        
-        // Hitung food cost
-        calculateBtn.addEventListener('click', function() {
-            // Validasi
-            if (ingredients.length === 0) {
-                alert('Harap tambahkan minimal satu bahan untuk menghitung food cost!');
-                return;
-            }
-            
-            if (!sellingPrice.value || !servings.value) {
-                alert('Harap isi harga jual per porsi dan jumlah porsi!');
-                return;
-            }
-            
-            const sellingPriceValue = parseFloat(sellingPrice.value);
-            const servingsValue = parseFloat(servings.value);
-            
-            // Hitung total biaya dan biaya per porsi
-            let totalCostValue = 0;
-            
-            ingredients.forEach(ingredient => {
-                const costPerUnit = ingredient.price / ingredient.qty;
-                const costPerServingForIngredient = costPerUnit * ingredient.used;
-                totalCostValue += costPerServingForIngredient * servingsValue;
+                    <div class="flex border-t pt-2 gap-2 mt-2">
+                        <button onclick="viewMenuDetail(${menu.id})" class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 py-1.5 rounded text-slate-700">
+                            <i class="fas fa-eye mr-1"></i> Detail
+                        </button>
+                        <button onclick="deleteMenu(${menu.id})" class="px-3 text-xs bg-red-50 hover:bg-red-100 text-red-500 rounded transition">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                els.savedList.appendChild(div);
             });
-            
-            const costPerServingValue = totalCostValue / servingsValue;
-            const foodCostPercentageValue = (costPerServingValue / sellingPriceValue) * 100;
-            const totalProfitValue = (sellingPriceValue * servingsValue) - totalCostValue;
-            
-            // Simpan data perhitungan
-            calculationData = {
-                totalCost: totalCostValue,
-                costPerServing: costPerServingValue,
-                sellingPrice: sellingPriceValue,
-                servings: servingsValue,
-                foodCostPercentage: foodCostPercentageValue,
-                totalProfit: totalProfitValue,
-                calculationDate: new Date().toISOString()
-            };
-            
-            // Update tampilan hasil
-            displayCalculationResults(calculationData);
-            
-            // Simpan ke local storage
-            saveToLocalStorage();
-            
-            // Tampilkan notifikasi
-            showToast('Perhitungan berhasil disimpan');
-        });
-        
-        // Tampilkan hasil perhitungan
-        function displayCalculationResults(data) {
-            totalCost.textContent = `Rp ${formatNumber(data.totalCost.toFixed(2))}`;
-            costPerServing.textContent = `Rp ${formatNumber(data.costPerServing.toFixed(2))}`;
-            sellingPriceDisplay.textContent = `Rp ${formatNumber(data.sellingPrice.toFixed(2))}`;
-            foodCostPercentage.textContent = `${data.foodCostPercentage.toFixed(2)}%`;
-            totalProfit.textContent = `Rp ${formatNumber(data.totalProfit.toFixed(2))}`;
-            
-            // Update tanggal perhitungan
-            const calcDate = new Date(data.calculationDate);
-            calculationDate.textContent = formatDate(calcDate);
-            
-            // Tentukan status food cost
-            let statusText = '';
-            let statusColor = '';
-            
-            if (data.foodCostPercentage < 30) {
-                statusText = 'Sangat Baik';
-                statusColor = 'text-emerald-600';
-            } else if (data.foodCostPercentage < 40) {
-                statusText = 'Baik';
-                statusColor = 'text-yellow-600';
-            } else if (data.foodCostPercentage < 50) {
-                statusText = 'Cukup';
-                statusColor = 'text-orange-600';
-            } else {
-                statusText = 'Perlu Evaluasi';
-                statusColor = 'text-red-600';
-            }
-            
-            costStatus.textContent = statusText;
-            costStatus.className = `text-sm text-right mt-1 ${statusColor}`;
-            foodCostPercentage.className = `text-2xl font-bold ${statusColor}`;
-            
-            // Tampilkan hasil
-            resultSection.classList.remove('hidden');
         }
-        
-        // Download PDF laporan
-        downloadPdfBtn.addEventListener('click', function() {
-            if (!calculationData) {
-                alert('Harap lakukan perhitungan terlebih dahulu sebelum mengunduh laporan!');
-                return;
+
+        function deleteMenu(id) {
+            if(confirm('Hapus menu ini dari penyimpanan?')) {
+                savedMenus = savedMenus.filter(m => m.id !== id);
+                saveToStorage();
+                renderSavedMenus();
+                showToast('Menu dihapus', 'info');
             }
+        }
+
+        // --- VIEW & MODAL FUNCTIONS ---
+
+        function viewMenuDetail(id) {
+            const menu = savedMenus.find(m => m.id === id);
+            if (!menu) return;
+
+            document.getElementById('viewModalTitle').textContent = menu.menuName;
+            document.getElementById('viewSellingPrice').textContent = `Rp ${formatNum(menu.sellingPrice)}`;
+            document.getElementById('viewHpp').textContent = `Rp ${formatNum(menu.costPerServing)}`;
+            document.getElementById('viewFc').textContent = `${menu.fcPercentage.toFixed(1)}%`;
+            document.getElementById('viewProfit').textContent = `Rp ${formatNum(menu.totalProfit)}`;
+
+            const tbody = document.getElementById('viewIngredientsTable');
+            tbody.innerHTML = '';
+            menu.ingredients.forEach(ing => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b last:border-0';
+                tr.innerHTML = `
+                    <td class="py-2">
+                        <div class="font-medium text-slate-700">${ing.name}</div>
+                        <div class="text-xs text-slate-500">${ing.usedQty} ${ing.unit}</div>
+                    </td>
+                    <td class="py-2 text-right font-medium text-slate-600">Rp ${formatNum(ing.costPerPortion)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const btnDownload = document.getElementById('viewModalDownloadBtn');
+            const newBtn = btnDownload.cloneNode(true);
+            btnDownload.parentNode.replaceChild(newBtn, btnDownload);
             
-            // Buat konten PDF
+            newBtn.addEventListener('click', () => {
+                generatePDF(menu);
+            });
+
+            openModal('viewModal');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('show');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        // --- PDF GENERATOR ---
+
+        function generatePDF(data) {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-            
-            // Judul
-            doc.setFontSize(20);
-            doc.setTextColor(0, 0, 0);
-            doc.text('Laporan Food Cost', 105, 20, { align: 'center' });
-            
-            // Tanggal
-            doc.setFontSize(12);
-            doc.setTextColor(100, 100, 100);
-            doc.text(`Tanggal: ${formatDate(new Date())}`, 105, 30, { align: 'center' });
-            
-            // Informasi Perhitungan
-            doc.setFontSize(14);
-            doc.setTextColor(0, 0, 0);
-            doc.text('Ringkasan Perhitungan', 20, 50);
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.setTextColor(40, 167, 69);
+            doc.text("Laporan Food Cost", 105, 20, null, null, "center");
             
             doc.setFontSize(12);
-            doc.text(`Total Biaya Bahan: Rp ${formatNumber(calculationData.totalCost.toFixed(2))}`, 20, 60);
-            doc.text(`Biaya per Porsi: Rp ${formatNumber(calculationData.costPerServing.toFixed(2))}`, 20, 67);
-            doc.text(`Harga Jual per Porsi: Rp ${formatNumber(calculationData.sellingPrice.toFixed(2))}`, 20, 74);
-            doc.text(`Jumlah Porsi: ${calculationData.servings}`, 20, 81);
-            doc.text(`Persentase Food Cost: ${calculationData.foodCostPercentage.toFixed(2)}%`, 20, 88);
-            doc.text(`Total Keuntungan: Rp ${formatNumber(calculationData.totalProfit.toFixed(2))}`, 20, 95);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Menu: ${data.menuName}`, 20, 40);
+            doc.text(`Tanggal: ${data.date}`, 150, 40);
+
+            doc.setDrawColor(200);
+            doc.setFillColor(245, 247, 250);
+            doc.rect(20, 45, 170, 30, 'F');
             
-            // Status
-            let statusText = '';
-            if (calculationData.foodCostPercentage < 30) statusText = 'Sangat Baik';
-            else if (calculationData.foodCostPercentage < 40) statusText = 'Baik';
-            else if (calculationData.foodCostPercentage < 50) statusText = 'Cukup';
-            else statusText = 'Perlu Evaluasi';
-            
-            doc.text(`Status: ${statusText}`, 20, 102);
-            
-            // Daftar Bahan
-            doc.setFontSize(14);
-            doc.text('Daftar Bahan Baku', 20, 115);
-            
-            let yPos = 125;
             doc.setFontSize(10);
+            doc.text("Harga Jual", 30, 55);
+            doc.text("HPP / Porsi", 80, 55);
+            doc.text("Food Cost %", 130, 55);
             
-            // Header tabel
-            doc.setFillColor(240, 240, 240);
-            doc.rect(20, yPos - 5, 170, 7, 'F');
-            doc.setTextColor(0, 0, 0);
-            doc.text('Nama Bahan', 22, yPos);
-            doc.text('Harga', 70, yPos);
-            doc.text('Jumlah', 100, yPos);
-            doc.text('Digunakan', 125, yPos);
-            doc.text('Biaya/Porsi', 155, yPos);
-            
-            yPos += 10;
-            
-            // Data bahan
-            ingredients.forEach((ingredient, index) => {
-                if (yPos > 270) {
-                    doc.addPage();
-                    yPos = 20;
-                }
-                
-                const costPerUnit = ingredient.price / ingredient.qty;
-                const costPerServing = costPerUnit * ingredient.used;
-                
-                doc.text(ingredient.name, 22, yPos);
-                doc.text(`Rp ${formatNumber(ingredient.price)}`, 70, yPos);
-                doc.text(`${ingredient.qty} ${ingredient.unit}`, 100, yPos);
-                doc.text(`${ingredient.used} ${ingredient.unit}`, 125, yPos);
-                doc.text(`Rp ${formatNumber(costPerServing.toFixed(2))}`, 155, yPos);
-                
-                yPos += 7;
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.text(`Rp ${formatNum(data.sellingPrice)}`, 30, 65);
+            doc.text(`Rp ${formatNum(data.costPerServing)}`, 80, 65);
+            doc.text(`${data.fcPercentage.toFixed(1)}%`, 130, 65);
+
+            const tableBody = data.ingredients.map(ing => [
+                ing.name,
+                `${ing.usedQty} ${ing.unit}`,
+                `Rp ${formatNum(ing.price)} / ${ing.buyQty} ${ing.unit}`,
+                `Rp ${formatNum(ing.costPerPortion)}`
+            ]);
+
+            doc.autoTable({
+                startY: 85,
+                head: [['Nama Bahan', 'Takaran', 'Harga Beli', 'Biaya/Porsi']],
+                body: tableBody,
+                theme: 'grid',
+                headStyles: { fillColor: [52, 211, 153] },
+                styles: { fontSize: 9 }
             });
-            
-            // Catatan
-            doc.setFontSize(10);
-            doc.setTextColor(100, 100, 100);
-            doc.text('Catatan: Laporan ini dibuat secara otomatis oleh Kalkulator Food Cost', 105, 280, { align: 'center' });
-            
-            // Simpan PDF
-            const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
-            doc.save(`laporan-food-cost-${timestamp}.pdf`);
-            
-            showToast('Laporan PDF berhasil diunduh', 'success');
-        });
-        
-        // Reset semua data
-        resetBtn.addEventListener('click', function() {
-            if (confirm('Apakah Anda yakin ingin mereset semua data?')) {
-                // Reset array bahan
-                ingredients = [];
-                
-                // Reset form input
-                ingredientName.value = '';
-                ingredientPrice.value = '';
-                ingredientQty.value = '';
-                ingredientUnit.value = '';
-                ingredientUsed.value = '';
-                unitDisplay.textContent = 'satuan';
-                sellingPrice.value = '';
-                servings.value = '';
-                
-                // Reset data perhitungan
-                calculationData = null;
-                
-                // Reset tampilan daftar bahan
-                updateIngredientsList();
-                
-                // Sembunyikan hasil
-                resultSection.classList.add('hidden');
-                
-                // Simpan perubahan ke local storage
-                saveToLocalStorage();
-                
-                // Tampilkan notifikasi
-                showToast('Semua data berhasil direset', 'info');
-                
-                // Fokus ke input nama bahan
-                ingredientName.focus();
-            }
-        });
-        
-        // Hapus semua data dari local storage
-        clearStorageBtn.addEventListener('click', clearLocalStorage);
-        
-        // Ekspor data ke file JSON
-        exportDataBtn.addEventListener('click', function() {
-            try {
-                const data = {
-                    ingredients: ingredients,
-                    sellingPrice: sellingPrice.value,
-                    servings: servings.value,
-                    calculationData: calculationData,
-                    exportDate: new Date().toISOString()
-                };
-                
-                const dataStr = JSON.stringify(data, null, 2);
-                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-                
-                const exportFileDefaultName = `data-food-cost-${new Date().toISOString().slice(0, 10)}.json`;
-                
-                const linkElement = document.createElement('a');
-                linkElement.setAttribute('href', dataUri);
-                linkElement.setAttribute('download', exportFileDefaultName);
-                linkElement.click();
-                
-                showToast('Data berhasil diekspor ke file JSON', 'success');
-            } catch (error) {
-                console.error('Gagal mengekspor data:', error);
-                showToast('Gagal mengekspor data', 'error');
-            }
-        });
-        
-        // Impor data dari file JSON
-        importDataBtn.addEventListener('click', function() {
-            importFile.click();
-        });
-        
-        importFile.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            
-            const reader = new FileReader();
-            
-            reader.onload = function(e) {
-                try {
-                    const importedData = JSON.parse(e.target.result);
-                    
-                    // Validasi data
-                    if (!importedData.ingredients || !Array.isArray(importedData.ingredients)) {
-                        throw new Error('Format data tidak valid');
-                    }
-                    
-                    // Konfirmasi sebelum mengimpor
-                    if (!confirm(`Data akan menggantikan data yang ada. ${importedData.ingredients.length} bahan akan diimpor. Lanjutkan?`)) {
-                        importFile.value = '';
-                        return;
-                    }
-                    
-                    // Impor data
-                    ingredients = importedData.ingredients;
-                    if (importedData.sellingPrice) sellingPrice.value = importedData.sellingPrice;
-                    if (importedData.servings) servings.value = importedData.servings;
-                    
-                    // Perbarui tampilan
-                    updateIngredientsList();
-                    
-                    // Jika ada data perhitungan, tampilkan
-                    if (importedData.calculationData) {
-                        calculationData = importedData.calculationData;
-                        displayCalculationResults(calculationData);
-                    } else {
-                        resultSection.classList.add('hidden');
-                        calculationData = null;
-                    }
-                    
-                    // Simpan ke local storage
-                    saveToLocalStorage();
-                    
-                    // Reset input file
-                    importFile.value = '';
-                    
-                    showToast(`Data berhasil diimpor (${importedData.ingredients.length} bahan)`, 'success');
-                } catch (error) {
-                    console.error('Gagal mengimpor data:', error);
-                    alert('File tidak valid atau rusak. Pastikan file adalah ekspor dari aplikasi ini.');
-                    importFile.value = '';
-                }
-            };
-            
-            reader.readAsText(file);
-        });
-        
-        // Format angka dengan pemisah ribuan
-        function formatNumber(number) {
-            return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFontSize(11);
+            doc.text(`Total Modal Bahan (${data.servings} porsi): Rp ${formatNum(data.totalBatchCost || (data.costPerServing * data.servings))}`, 20, finalY);
+            doc.text(`Total Keuntungan: Rp ${formatNum(data.totalProfit)}`, 20, finalY + 7);
+
+            doc.save(`Laporan_${data.menuName.replace(/\s/g, '_')}.pdf`);
+            showToast('PDF berhasil didownload!');
         }
-        
-        // Auto-save saat input berubah
-        const autoSaveInputs = [sellingPrice, servings];
-        autoSaveInputs.forEach(input => {
-            input.addEventListener('change', function() {
-                saveToLocalStorage();
-            });
-        });
-        
-        // Muat data saat halaman dimuat
-        document.addEventListener('DOMContentLoaded', function() {
-            // Coba muat dari local storage
-            const loaded = loadFromLocalStorage();
-            
-            // Jika tidak ada data tersimpan, tambahkan contoh data
-            if (!loaded || ingredients.length === 0) {
-                ingredients = [
-                    {
-                        id: 1,
-                        name: 'Beras',
-                        price: 50000,
-                        qty: 5,
-                        unit: 'kg',
-                        used: 0.2,
-                        addedDate: new Date().toISOString()
-                    },
-                    {
-                        id: 2,
-                        name: 'Ayam',
-                        price: 40000,
-                        qty: 1,
-                        unit: 'kg',
-                        used: 0.15,
-                        addedDate: new Date().toISOString()
-                    },
-                    {
-                        id: 3,
-                        name: 'Bawang Merah',
-                        price: 30000,
-                        qty: 1,
-                        unit: 'kg',
-                        used: 0.02,
-                        addedDate: new Date().toISOString()
-                    }
-                ];
-                
-                // Isi contoh untuk perhitungan
-                sellingPrice.value = '25000';
-                servings.value = '10';
-                
-                // Update tampilan
-                updateIngredientsList();
-                
-                // Simpan data contoh
-                saveToLocalStorage();
-                
-                showToast('Contoh data telah dimuat', 'info');
+
+        // --- STORAGE UTILS ---
+
+        function saveToStorage() {
+            localStorage.setItem('fcc_savedMenus', JSON.stringify(savedMenus));
+        }
+
+        function loadFromStorage() {
+            const stored = localStorage.getItem('fcc_savedMenus');
+            if (stored) {
+                try {
+                    savedMenus = JSON.parse(stored);
+                    renderSavedMenus();
+                } catch (e) {
+                    console.error("Data rusak", e);
+                    savedMenus = [];
+                }
             }
-        });
+        }
+
+        function clearAllData() {
+            if(confirm("Yakin hapus semua data?")) {
+                localStorage.removeItem('fcc_savedMenus');
+                location.reload();
+            }
+        }
+
+        function resetForm() {
+            els.menuName.value = '';
+            els.sellingPrice.value = '';
+            els.resultSection.classList.add('hidden');
+            ingredients = [];
+            currentCalculation = null;
+            renderIngredients();
+        }
+
+        function formatNum(num) {
+            return num.toLocaleString('id-ID', { maximumFractionDigits: 0 });
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            
+            if(type === 'error') toast.style.backgroundColor = '#ef4444';
+            else toast.style.backgroundColor = '#10b981';
+
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
     </script>
 </body>
 </html>
